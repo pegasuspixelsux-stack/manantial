@@ -21,3 +21,4 @@ Crops are produced by `scripts/process-stock-photos.mjs`. The `manantial/` bottl
 | `og.jpg` | [A row of blue water bottles sitting on the side of a road](https://unsplash.com/photos/a-row-of-blue-water-bottles-sitting-on-the-side-of-a-road-xdRcdWSLsK4) | [@thomaslohmann](https://unsplash.com/@thomaslohmann) |
 | `login-bg.webp` | [Water splash in close up photography](https://unsplash.com/photos/water-splash-in-close-up-photography-aJ-UU_9F9ko) | [@robanderson72](https://unsplash.com/@robanderson72) |
 | `hero/hero-agua.webp` (homepage hero background) | [A close up of a body of water with ripples](https://unsplash.com/photos/a-close-up-of-a-body-of-water-with-ripples-dujWQFlKE7c) | (see photo page) |
+| `hero/planta-bidones.webp` (homepage "Quiénes somos") | [A bunch of water bottles stacked on top of each other](https://unsplash.com/photos/a-bunch-of-water-bottles-stacked-on-top-of-each-other-98avDXIZwYg) | [@kennyzhang29](https://unsplash.com/@kennyzhang29) |

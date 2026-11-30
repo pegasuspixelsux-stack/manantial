@@ -88,8 +88,10 @@ const HOUR = 3_600_000;
 
 /** Per-market overrides: stock state and a small price difference. */
 const MARKETS: { location: string; code: string; priceFactor: number; low: Set<string>; out: Set<string> }[] = [
-  { location: "Uruguay", code: "UY", priceFactor: 1, low: new Set<string>(), out: new Set<string>() },
-  { location: "Argentina", code: "AR", priceFactor: 1.08, low: new Set(["6l-sin-gas"]), out: new Set<string>() },
+  { location: "Montevideo", code: "MVD", priceFactor: 1, low: new Set<string>(), out: new Set<string>() },
+  { location: "Canelones", code: "CAN", priceFactor: 1, low: new Set<string>(), out: new Set<string>() },
+  { location: "Maldonado", code: "MAL", priceFactor: 1, low: new Set<string>(), out: new Set<string>() },
+  { location: "Rocha", code: "ROC", priceFactor: 1, low: new Set(["6l-sin-gas"]), out: new Set<string>() },
 ];
 
 /** Dealer/country fields for a sales point name (sample data). */

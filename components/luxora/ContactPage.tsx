@@ -7,40 +7,30 @@ import { useId, useState, type FormEvent } from "react";
 import { createLead } from "@/lib/leads";
 import { useLocations, type DealerLocation } from "@/lib/locations";
 import { dealerNameOf } from "@/lib/locationsData";
-import { PageShell, Panel } from "./PageShell";
+import { Panel } from "./PageShell";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? "";
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
-export function ContactPage() {
-  return (
-    <PageShell
-      breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Contacto" }]}
-      eyebrow="Contacto"
-      title="Hablemos de tu pedido"
-      intro="Pedidos mayoristas para restaurantes, hoteles y comercios. Escribinos por WhatsApp o dejanos tu consulta y te respondemos en el día."
-    >
-      <ContactContent />
-    </PageShell>
-  );
-}
-
 /** Quick actions, distribution points and inquiry form: shared by /contact and the phone section on home/catalog. */
-export function ContactContent() {
+/** `heading`: optional title shown at the top of the left column (the homepage section uses it). */
+export function ContactContent({ heading }: { heading?: React.ReactNode } = {}) {
   const { locations } = useLocations();
 
   return (
     <>
-      <div className="grid gap-2 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
-        <div className="flex flex-col gap-2 sm:gap-4">
-          {/* Quick actions */}
-          <div className="grid gap-2 sm:grid-cols-2 sm:gap-6">
+      {/* Two columns from tablet up: quick actions + distribution points (left), the form (right). */}
+      <div className="grid items-start gap-2 sm:grid-cols-2 sm:gap-6 lg:gap-8">
+        <div className="flex flex-col gap-4 sm:gap-6">
+          {heading}
+          {/* Quick actions: plain rows, no boxes (only the form is a panel) */}
+          <div className={`grid gap-2 sm:gap-3 ${WHATSAPP ? "lg:grid-cols-2" : ""}`}>
             {WHATSAPP ? (
               <a
                 href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, quiero hacer un pedido mayorista de agua Manantial.")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="press flex min-h-16 items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-4"
+                className="press flex min-h-14 items-center gap-3"
               >
                 <span className="grid size-11 place-items-center rounded-[14px] bg-[#25D366]/15 text-[#128C7E]">
                   <MessageCircle size={20} aria-hidden />
@@ -51,7 +41,7 @@ export function ContactContent() {
                 </span>
               </a>
             ) : null}
-            <Link href="/productos" className="press flex min-h-16 items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-4">
+            <Link href="/#catalog" className="press flex min-h-14 items-center gap-3">
               <span className="grid size-11 place-items-center rounded-[14px] bg-ink text-white">
                 <CalendarDays size={20} aria-hidden />
               </span>
@@ -64,14 +54,14 @@ export function ContactContent() {
 
           {/* Distribution points */}
           <section id="showrooms" aria-labelledby="showrooms-title" className="scroll-mt-24">
-            <h2 id="showrooms-title" className="t-h2 mt-2 sm:mt-4">Centros de distribución</h2>
-            <ul className="mt-2 sm:mt-4 grid gap-2 sm:grid-cols-2 sm:gap-6">
+            <h2 id="showrooms-title" className="t-h2 mt-2">Centros de distribución</h2>
+            <ul className="mt-3 grid gap-x-6 gap-y-5 lg:grid-cols-2">
               {locations.map((l) => (
                 <li key={l.id}>
-                  <Panel className="h-full p-5">
+                  <div>
                     <h3 className="t-h3">{l.name}</h3>
-                    <p className="text-[13.5px] text-muted">{l.city}</p>
-                    <ul className="mt-4 flex flex-col gap-1 text-[14px]">
+                    {l.city && l.city !== l.name && <p className="text-[13.5px] text-muted">{l.city}</p>}
+                    <ul className="mt-2 flex flex-col gap-0.5 text-[14px]">
                       <li className="flex min-h-8 items-start gap-2">
                         <MapPin size={16} aria-hidden className="mt-0.5 shrink-0 text-muted" />
                         {l.address || <span className="text-muted">Dirección a confirmar</span>}
@@ -91,7 +81,7 @@ export function ContactContent() {
                         {l.hours || <span className="text-muted">Horario a confirmar</span>}
                       </li>
                     </ul>
-                  </Panel>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -104,7 +94,7 @@ export function ContactContent() {
   );
 }
 
-type Errors = Partial<Record<"name" | "phone" | "email" | "message", string>>;
+type Errors = Partial<Record<"name" | "phone" | "email" | "message" | "consent", string>>;
 
 function InquiryForm({ locations, locationRecords }: { locations: string[]; locationRecords: DealerLocation[] }) {
   const ids = { name: useId(), phone: useId(), email: useId(), showroom: useId(), message: useId() };
@@ -125,8 +115,9 @@ function InquiryForm({ locations, locationRecords }: { locations: string[]; loca
     if (phone.replace(/\D/g, "").length < 7) next.phone = "Ingresá un teléfono o WhatsApp.";
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Ingresá un email válido o dejalo vacío.";
     if (message.length < 5) next.message = "Contanos brevemente tu consulta.";
+    if (!d.get("consent")) next.consent = "Necesitamos tu consentimiento para responderte.";
     setErrors(next);
-    const first = (["name", "phone", "email", "message"] as const).find((k) => next[k]);
+    const first = (["name", "phone", "email", "message", "consent"] as const).find((k) => next[k]);
     if (first) {
       form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
@@ -156,12 +147,12 @@ function InquiryForm({ locations, locationRecords }: { locations: string[]; loca
   }
 
   const field = (invalid: boolean) =>
-    `w-full rounded-[14px] bg-surface px-4 text-[16px] text-ink outline-none placeholder:text-muted focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] ${
+    `w-full rounded-[14px] bg-surface px-4 text-[16px] text-ink outline-none placeholder:text-muted focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)] ${
       invalid ? "shadow-[0_0_0_1.5px_#D70015]" : ""
     }`;
 
   return (
-    <Panel className="h-fit p-5 sm:p-7 lg:sticky lg:top-24">
+    <Panel className="h-fit p-5 sm:p-7">
       <AnimatePresence mode="popLayout" initial={false}>
         {state === "done" ? (
           <motion.div key="done" role="status" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={SPRING} className="flex flex-col items-center py-6 text-center">
@@ -214,6 +205,29 @@ function InquiryForm({ locations, locationRecords }: { locations: string[]; loca
                 aria-describedby={errors.message ? `${ids.message}-e` : undefined}
               />
             </Field>
+            <div>
+              <label className="flex cursor-pointer items-start gap-2.5 text-[13.5px] leading-snug text-muted">
+                <input
+                  type="checkbox"
+                  name="consent"
+                  className="mt-0.5 size-5 shrink-0 accent-ink"
+                  aria-invalid={!!errors.consent}
+                  aria-describedby={errors.consent ? "consent-e" : undefined}
+                />
+                <span>
+                  Acepto que Manantial use mis datos para responder esta consulta, según la{" "}
+                  <Link href="/privacidad" className="font-semibold text-ink underline underline-offset-2">
+                    Política de privacidad
+                  </Link>{" "}
+                  (Ley N.º 18.331).
+                </span>
+              </label>
+              {errors.consent && (
+                <p id="consent-e" className="mt-1.5 text-[13px] text-[#D70015]">
+                  {errors.consent}
+                </p>
+              )}
+            </div>
             {submitError && <p role="alert" className="text-[13.5px] text-[#D70015]">{submitError}</p>}
             <button type="submit" disabled={state === "sending"} className="press flex h-[52px] items-center justify-center gap-2 rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:opacity-80">
               {state === "sending" && <Loader2 size={18} className="animate-spin" aria-hidden />}

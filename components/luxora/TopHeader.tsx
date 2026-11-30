@@ -39,21 +39,18 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
 
   // Full-bleed band behind the header (pseudo-element spans the viewport via cqw).
   // On the hero it is fully transparent at the top (the hero runs underneath) and frosts on scroll.
-  const band = onHero
-    ? scrolled
-      ? "lg:before:bg-[#0A4C86]/75 lg:before:backdrop-blur-xl lg:before:backdrop-saturate-150 lg:before:shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)]"
-      : "lg:before:bg-transparent"
-    : scrolled
-      ? "lg:before:bg-white/80 lg:before:backdrop-blur-xl lg:before:backdrop-saturate-150 lg:before:shadow-[0_1px_0_rgba(0,0,0,0.06)]"
-      : "lg:before:bg-white";
-  const chip = onHero ? "lg:text-white lg:hover:bg-white/15" : "";
+  // Every page sits on the water backdrop, so the header is always the clear-glass bar with white text.
+  const band = scrolled
+    ? "lg:before:bg-[rgba(30,70,110,0.45)] lg:before:backdrop-blur-xl lg:before:backdrop-saturate-[1.6] lg:before:shadow-[inset_0_-1px_0_rgba(255,255,255,0.3)]"
+    : "lg:before:bg-transparent";
+  const chip = "lg:text-white lg:hover:bg-white/15";
   // Phone: clear over the hero until the page scrolls, then the usual white frosted bar.
   const phoneClear = onHero && !scrolled;
   const phoneBar = phoneClear
     ? // Fades from the hero's top tone to clear: invisible over the photo, but gives browsers that
       // sample the sticky header (iOS Safari) the right color for the status-bar area.
       "max-sm:bg-[linear-gradient(to_bottom,#0A4C86,rgba(10,76,134,0))]"
-    : "max-sm:bg-white/90 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150";
+    : "max-sm:bg-[rgba(30,70,110,0.45)] max-sm:backdrop-blur-xl max-sm:backdrop-saturate-[1.6] max-sm:shadow-[inset_0_-1px_0_rgba(255,255,255,0.3)]";
   // Immersive browser chrome: tint the status/tab bar to match what sits under it.
   // Phone: the hero's scrimmed sky while the header is clear, white once it frosts.
   // Desktop: the hero band's blue (clear or frosted). Tablet: white header, white chrome.
@@ -63,7 +60,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
       ? HERO_BAND_COLOR
       : window.matchMedia("(max-width: 639px)").matches && phoneClear
         ? HERO_TOP_COLOR
-        : "#ffffff";
+        : HERO_TOP_COLOR;
     let metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
     if (metas.length === 0) {
       const m = document.createElement("meta");
@@ -75,9 +72,9 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
     metas.forEach((m) => (m.content = color));
     return () => metas.forEach((m, k) => (m.content = prev[k] || "#ffffff"));
   }, [onHero, phoneClear]);
-  const phoneChip = phoneClear ? "max-sm:text-white max-sm:[filter:drop-shadow(0_1px_4px_rgba(0,0,0,0.3))]" : "";
+  const phoneChip = "max-sm:text-white";
   return (
-    <header className={`relative flex items-center justify-between gap-3 pt-[max(8px,env(safe-area-inset-top))] max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:-mx-2 max-sm:px-2 max-sm:pb-2 max-sm:transition-[background-color] max-sm:duration-200 ${phoneBar} sm:pt-[max(12px,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:z-30 lg:pb-3 lg:before:absolute lg:before:inset-y-0 lg:before:left-1/2 lg:before:-z-10 lg:before:w-[100cqw] lg:before:-translate-x-1/2 lg:before:transition-[background-color,box-shadow] lg:before:duration-200 lg:before:content-[''] ${band}`}>
+    <header className={`[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] relative flex items-center justify-between gap-3 pt-[max(8px,env(safe-area-inset-top))] max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:-mx-2 max-sm:px-2 max-sm:pb-2 max-sm:transition-[background-color] max-sm:duration-200 ${phoneBar} sm:pt-[max(12px,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:z-30 lg:pb-3 lg:before:absolute lg:before:inset-y-0 lg:before:left-1/2 lg:before:-z-10 lg:before:w-[100cqw] lg:before:-translate-x-1/2 lg:before:transition-[background-color,box-shadow] lg:before:duration-200 lg:before:content-[''] ${band}`}>
       {/* Phone only: burger on the left */}
       <div className="shrink-0 sm:hidden">
         <BurgerMenu className={phoneChip} />

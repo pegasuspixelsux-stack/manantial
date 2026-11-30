@@ -255,6 +255,20 @@ function AuthCard({ mode, onModeChange }: { mode: Mode; onModeChange: (m: Mode) 
           {pending ? "Ingresando…" : isSignup ? "Crear cuenta" : "Ingresar"}
         </button>
 
+        {isSignup && (
+          <p className="text-center text-[12.5px] leading-snug text-muted">
+            Al crear tu cuenta aceptás los{" "}
+            <Link href="/terminos" className="font-semibold text-ink underline underline-offset-2">
+              Términos y condiciones
+            </Link>{" "}
+            y la{" "}
+            <Link href="/privacidad" className="font-semibold text-ink underline underline-offset-2">
+              Política de privacidad
+            </Link>
+            .
+          </p>
+        )}
+
         {!isSignup && (
           <button
             type="button"
@@ -322,7 +336,7 @@ function Field({
 }
 
 function inputClass(invalid: boolean) {
-  return `h-12 w-full rounded-[14px] bg-surface px-4 text-[16px] text-ink outline-none transition-shadow duration-200 placeholder:text-muted focus-visible:outline-none focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] ${
+  return `h-12 w-full rounded-[14px] bg-surface px-4 text-[16px] text-ink outline-none transition-shadow duration-200 placeholder:text-muted focus-visible:outline-none focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)] ${
     invalid ? "shadow-[0_0_0_1.5px_#D70015]" : ""
   }`;
 }

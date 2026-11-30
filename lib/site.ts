@@ -10,13 +10,24 @@ export const SITE = {
   ).replace(/\/+$/, ""),
   locale: "es_UY",
   description:
-    "Agua mineral natural en todos los formatos: botellas de 600 ml y 1 L, bidón de 6 L y bidón de 20 L para dispenser. Envíos a domicilio en Uruguay y Argentina.",
+    "Venta mayorista de agua mineral natural para restaurantes, hoteles y comercios: botellas de 600 ml y 1 L, bidón de 6 L y bidón de 20 L para dispenser.",
   ogImage: "/og.jpg",
-  areaServed: ["Uruguay", "Argentina"],
+  areaServed: ["Montevideo", "Canelones", "Maldonado", "Rocha"],
   /**
    * Google Business Profile rating shown in the hero. PLACEHOLDER VALUES — replace with the real
    * rating, review count and the profile's reviews link before going live (or set to null to hide).
    */
+  /**
+   * Data controller details shown on /privacidad and /terminos. PLACEHOLDERS — replace with the
+   * company's real legal name, RUT, address and contact email before going live.
+   */
+  legal: {
+    companyName: "[Razón social]",
+    rut: "[RUT]",
+    address: "[Domicilio], Maldonado, Uruguay",
+    email: "[email de contacto]",
+    lastUpdated: "30 de noviembre de 2026",
+  },
   googleReviews: { rating: 4.9, count: 128, url: "https://www.google.com/maps" } as { rating: number; count: number; url: string } | null,
 } as const;
 

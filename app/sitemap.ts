@@ -22,10 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const pages: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), lastModified: siteLastmod, changeFrequency: "daily", priority: 1 },
-    { url: absoluteUrl("/productos"), lastModified: siteLastmod, changeFrequency: "daily", priority: 0.9 },
     { url: absoluteUrl("/calculadora"), changeFrequency: "monthly", priority: 0.5 },
+    { url: absoluteUrl("/privacidad"), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl("/terminos"), changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.4 },
-    { url: absoluteUrl("/contact"), changeFrequency: "monthly", priority: 0.5 },
   ];
 
   const markets: MetadataRoute.Sitemap = [];

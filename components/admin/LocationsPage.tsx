@@ -194,7 +194,7 @@ function LocationDialog({
     }
   }
 
-  const field = "h-12 w-full rounded-[12px] bg-surface px-3.5 text-[15px] font-normal text-ink outline-none focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)]";
+  const field = "h-12 w-full rounded-[12px] bg-surface px-3.5 text-[15px] font-normal text-ink outline-none focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]";
   const label = "flex flex-col gap-1.5 text-[13px] font-semibold";
   // Renaming would orphan assigned cars, so the name is locked while cars use it.
   const nameLocked = !!location && carCount > 0;

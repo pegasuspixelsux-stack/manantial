@@ -6,15 +6,17 @@ import { useLocations } from "@/lib/locations";
 import { useInventory } from "@/lib/useInventory";
 import { isListed } from "@/lib/inventory";
 import { PageShell, Panel } from "./PageShell";
+import { AboutPlantSection } from "./AboutPlantSection";
 
 export function AboutPage() {
   return (
     <PageShell
       breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Sobre nosotros" }]}
       eyebrow="Sobre nosotros"
-      title="Agua mineral natural, en la puerta de tu casa"
-      intro="Manantial envasa agua mineral natural en origen y la reparte en Uruguay y Argentina, desde la botella de 600 ml hasta el bidón de 20 L para tu dispenser."
+      title="Agua mineral natural para tu negocio"
+      intro="Manantial envasa agua mineral natural en origen y la vende solo por mayor a restaurantes, hoteles y comercios, desde la botella de 600 ml hasta el bidón de 20 L."
     >
+      <AboutPlantSection className="mb-8 sm:mb-12" panel={false} />
       <AboutContent />
     </PageShell>
   );
@@ -24,7 +26,8 @@ export function AboutPage() {
 export function AboutContent() {
   const { vehicles } = useInventory();
   const { locations } = useLocations();
-  const forSale = vehicles.filter(isListed).length;
+  // Each product is listed once per zone: count distinct products, not listings.
+  const forSale = new Set(vehicles.filter(isListed).map((v) => v.name)).size;
   const formats = new Set(vehicles.filter(isListed).map((v) => v.category)).size;
 
   return (
@@ -50,7 +53,7 @@ export function AboutContent() {
             { icon: Droplets, title: "Envasada en origen", body: "Agua mineral natural de manantial, embotellada en la fuente sin tratamientos que alteren su composición." },
             { icon: FlaskConical, title: "Controles de calidad", body: "Analizamos cada lote en laboratorio: composición mineral, pureza microbiológica y sellado de cada envase." },
             { icon: Recycle, title: "Envases responsables", body: "Botellas PET 100% reciclables y bidones de 20 L retornables que higienizamos y reutilizamos." },
-            { icon: Truck, title: "Reparto propio", body: "Entregamos de lunes a sábado con nuestra flota, en el día y la franja horaria que elijas." },
+            { icon: Truck, title: "Reparto propio", body: "Entregamos a negocios de lunes a sábado con nuestra flota, en el día y la franja horaria que coordinemos. No hacemos entregas a domicilio a particulares." },
           ].map(({ icon: Icon, title, body }) => (
             <li key={title}>
               <Panel className="flex h-full gap-4 p-5 sm:p-6">
@@ -94,7 +97,7 @@ export function AboutContent() {
       </section>
 
       <div className="mt-4 flex flex-col gap-2 sm:mt-12 sm:flex-row sm:gap-3">
-        <Link href="/productos" className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
+        <Link href="/#catalog" className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
           Ver el catálogo <ArrowRight size={16} aria-hidden />
         </Link>
         <Link href="/contact" className="press flex h-12 items-center justify-center rounded-full bg-surface px-6 text-[15px] font-semibold text-ink">

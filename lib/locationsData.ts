@@ -16,8 +16,10 @@ export type DealerLocation = {
 export type LocationInput = Omit<DealerLocation, "id" | "createdAt">;
 
 export const SAMPLE_LOCATIONS: DealerLocation[] = [
-  { id: "uruguay", name: "Uruguay", country: "Uruguay", city: "Montevideo", address: "", phone: "", hours: "Lun a sáb, 8:00–20:00", createdAt: new Date("2026-01-10T12:00:00Z") },
-  { id: "argentina", name: "Argentina", country: "Argentina", city: "Buenos Aires", address: "", phone: "", hours: "Lun a sáb, 8:00–20:00", createdAt: new Date("2026-02-14T12:00:00Z") },
+  { id: "montevideo", name: "Montevideo", country: "Uruguay", city: "Montevideo", address: "", phone: "", hours: "Lun a sáb, 8:00–20:00", createdAt: new Date("2026-01-10T12:00:00Z") },
+  { id: "canelones", name: "Canelones", country: "Uruguay", city: "Canelones", address: "", phone: "", hours: "Lun a sáb, 8:00–20:00", createdAt: new Date("2026-01-11T12:00:00Z") },
+  { id: "maldonado", name: "Maldonado", country: "Uruguay", city: "Maldonado", address: "", phone: "", hours: "Lun a sáb, 8:00–20:00", createdAt: new Date("2026-01-12T12:00:00Z") },
+  { id: "rocha", name: "Rocha", country: "Uruguay", city: "Rocha", address: "", phone: "", hours: "Lun a sáb, 8:00–20:00", createdAt: new Date("2026-01-13T12:00:00Z") },
 ];
 
 export const DEFAULT_LOCATION = SAMPLE_LOCATIONS[0].name;

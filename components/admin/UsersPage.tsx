@@ -46,7 +46,7 @@ export function UsersPage() {
         <div className="flex flex-col gap-3 px-5 pt-4 pb-2 xl:flex-row xl:items-center xl:justify-between">
           <h2 className="t-h2">Todos los usuarios</h2>
           <div className="flex min-w-0 items-center gap-2">
-            <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-[12px] bg-surface focus-within:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] xl:w-64 xl:flex-none">
+            <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-[12px] bg-surface focus-within:shadow-[0_0_0_2px_rgba(0,102,204,0.55)] xl:w-64 xl:flex-none">
               <Search size={16} aria-hidden className="pointer-events-none absolute left-3 text-muted" />
               <input
                 type="search"
@@ -201,7 +201,7 @@ function InvitePanel({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const field = "h-12 w-full rounded-[12px] bg-surface px-3.5 text-[15px] font-normal text-ink outline-none focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)]";
+  const field = "h-12 w-full rounded-[12px] bg-surface px-3.5 text-[15px] font-normal text-ink outline-none focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]";
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4">

@@ -88,7 +88,7 @@ export function FinancingContent() {
               <Row label="Por mes" value={liters(r.perMonth)} strong />
             </dl>
             <Link
-              href="/productos"
+              href="/#catalog"
               className="press mt-6 flex h-[52px] items-center justify-center gap-2 rounded-[16px] bg-ink text-[16px] font-semibold text-white"
             >
               Ver productos <ArrowRight size={17} aria-hidden />

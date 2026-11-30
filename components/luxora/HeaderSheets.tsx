@@ -9,7 +9,7 @@ import { Sheet } from "./Sheet";
 
 export const NOTIFICATIONS = [
   { id: 1, title: "Temporada de verano", body: "Reservá tus entregas de diciembre a marzo para restaurantes y hoteles de la costa.", time: "2 h" },
-  { id: 2, title: "Ahora llegamos a Rocha", body: "Sumamos entregas programadas en Rocha, además de Montevideo y Maldonado.", time: "1 d" },
+  { id: 2, title: "Ahora llegamos a Rocha", body: "Sumamos entregas programadas en Rocha, además de Montevideo, Canelones y Maldonado.", time: "1 d" },
 ];
 
 export function LocationSheet({

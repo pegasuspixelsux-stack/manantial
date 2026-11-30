@@ -11,7 +11,7 @@ import { isCountryName } from "./countries";
 import { SAMPLE_LOCATIONS } from "./locationsData";
 
 // New key: car-era demo data saved under the old key is ignored.
-const KEY = "manantial:demo-products";
+const KEY = "manantial:demo-products-v2";
 const EVENT = "luxora:vehicles";
 let cache: { raw: string | null; list: Vehicle[] } = { raw: null, list: SAMPLE_VEHICLES };
 

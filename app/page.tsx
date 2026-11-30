@@ -4,9 +4,9 @@ import { getListedVehicles, getPublicLocations } from "@/lib/serverInventory";
 import { absoluteUrl, jsonLd, pageMetadata, SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Agua mineral a domicilio: 600 ml a bidones de 20 L | Manantial",
+  title: "Agua mineral por mayor para restaurantes y hoteles | Manantial",
   description:
-    "Comprá agua mineral natural en botellas de 600 ml y 1 L, bidón de 6 L y bidón de 20 L para dispenser. Envío en Uruguay y Argentina.",
+    "Venta mayorista de agua mineral natural para restaurantes, hoteles y comercios: botellas de 600 ml y 1 L, bidones de 6 L y 20 L. Montevideo, Canelones, Maldonado y Rocha.",
   path: "/",
 });
 

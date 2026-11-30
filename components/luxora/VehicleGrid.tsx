@@ -27,7 +27,7 @@ export function VehicleGrid({ cars, emptyState, columns = 2 }: Props) {
         transition={{ duration: 0.2 }}
         className="flex flex-col items-center rounded-[22px] bg-surface-2 px-6 py-10 text-center"
       >
-        <span className="grid size-12 place-items-center rounded-full bg-white text-muted">
+        <span className="grid size-12 place-items-center rounded-full bg-white text-[#0A4C86]">
           <SearchX size={22} strokeWidth={2} aria-hidden />
         </span>
         <p className="mt-4 text-[16px] font-semibold tracking-[-0.015em] text-ink">Ningún producto coincide</p>

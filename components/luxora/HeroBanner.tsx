@@ -14,6 +14,14 @@ type Props = {
 /** Top of the hero gradient — TopHeader tints the browser chrome / header with it. */
 export const HERO_TOP = "#0A4C86";
 
+/** Desktop hero cutouts (public/manantial): 20 L full height, the rest stepped down. */
+const BOTTLES = [
+  { src: "/manantial/manantial_600.webp", height: "h-[46%]", aspect: "aspect-[266/769]" },
+  { src: "/manantial/manantial_1l.webp", height: "h-[55%]", aspect: "aspect-[242/789]" },
+  { src: "/manantial/manantial_6l.webp", height: "h-[68%]", aspect: "aspect-[372/768]" },
+  { src: "/manantial/manantial_20l.webp", height: "h-[82%]", aspect: "aspect-[406/791]" },
+] as const;
+
 /**
  * Homepage hero: headline over a photo of clear, rippling water (Unsplash, see CREDITS.md), with a vertical
  * brand-blue gradient from the top so the header and copy stay legible.
@@ -25,17 +33,9 @@ export function HeroBanner({ onBrowse }: Props) {
   return (
     <section
       aria-labelledby="hero-banner-title"
-      className="relative mt-0 h-[60vh] min-h-[480px] w-full overflow-hidden rounded-[22px] bg-[#0A4C86] text-white max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none sm:mt-6 sm:min-h-[320px] sm:rounded-[28px] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:min-h-[440px] lg:w-[100cqw] lg:max-w-none lg:rounded-none"
+      className="relative mt-0 h-[60vh] min-h-[480px] w-full overflow-hidden rounded-[22px] text-white max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none sm:mt-6 sm:min-h-[320px] sm:rounded-[28px] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:h-[75vh] lg:min-h-[440px] lg:w-[100cqw] lg:max-w-none lg:rounded-none"
     >
-      <Image
-        src="/hero/hero-agua.webp"
-        alt=""
-        fill
-        preload
-        sizes="100vw"
-        className="object-cover object-center"
-      />
-      {/* Vertical gradient: solid brand blue at the top (matches HERO_TOP / header tint), clearing toward the water */}
+      {/* No image of its own: the page-wide water backdrop shows through. This gradient keeps the white copy legible. */}
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#0A4C86_0%,rgba(10,76,134,0.82)_24%,rgba(10,76,134,0.45)_52%,rgba(10,76,134,0.08)_80%,transparent_100%)]"
@@ -59,10 +59,10 @@ export function HeroBanner({ onBrowse }: Props) {
               Abastecemos restaurantes, hoteles y comercios con entregas programadas: botellas de 600 ml y 1 L y bidones de 6 L y 20 L.
             </p>
 
-            <div className="mt-4 flex w-full flex-col gap-2 sm:mt-5 sm:max-w-[340px] lg:mt-6 lg:max-w-[400px]">
+            <div className="mt-4 flex w-full flex-col gap-2 sm:mt-5 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
               <Link
                 href="/login"
-                className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white px-3 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#0A4C86] shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] transition-colors hover:bg-[#EAF4FB] lg:text-[15px]"
+                className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#0A4C86] shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] transition-colors hover:bg-[#EAF4FB] lg:text-[15px]"
               >
                 <Building2 size={16} strokeWidth={2.25} aria-hidden />
                 Acceso mayorista
@@ -70,7 +70,7 @@ export function HeroBanner({ onBrowse }: Props) {
               <button
                 type="button"
                 onClick={onBrowse}
-                className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white/20 px-3 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/30 lg:text-[15px]"
+                className="press flex h-12 w-full items-center justify-center gap-1.5 glass-clear rounded-full px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white transition-colors hover:bg-white/30 lg:text-[15px]"
               >
                 Ver productos
                 <ArrowRight size={16} strokeWidth={2.5} aria-hidden />
@@ -78,10 +78,19 @@ export function HeroBanner({ onBrowse }: Props) {
             </div>
             <p className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-white/90 lg:text-[14px] lg:font-semibold">
               <Truck size={14} strokeWidth={2.25} aria-hidden />
-              Envíos en la costa: Montevideo, Maldonado y Rocha
+              Venta mayorista en la costa: Montevideo, Canelones, Maldonado y Rocha
             </p>
 
             {SITE.googleReviews && <GoogleRating {...SITE.googleReviews} />}
+          </div>
+
+          {/* Desktop only: the four formats as transparent cutouts over the water, stepped by size */}
+          <div aria-hidden className="hidden h-full min-h-0 items-end justify-center gap-[4%] pr-[4%] pb-[4%] lg:flex">
+            {BOTTLES.map((b) => (
+              <div key={b.src} className={`relative ${b.height} ${b.aspect}`}>
+                <Image src={b.src} alt="" fill sizes="180px" className="object-contain drop-shadow-[0_24px_28px_rgba(5,30,60,0.45)]" />
+              </div>
+            ))}
           </div>
         </div>
       </div>

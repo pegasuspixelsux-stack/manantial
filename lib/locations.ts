@@ -15,7 +15,7 @@ export { SAMPLE_LOCATIONS, DEFAULT_LOCATION, type DealerLocation, type LocationI
 import { SAMPLE_LOCATIONS, countryOfLocation, type DealerLocation, type LocationInput } from "./locationsData";
 
 // ── Demo store (localStorage) ───────────────────────────────────────────────
-const KEY = "luxora:demo-locations";
+const KEY = "manantial:demo-locations-v2";
 const EVENT = "luxora:locations";
 let cache: { raw: string | null; list: DealerLocation[] } = { raw: null, list: SAMPLE_LOCATIONS };
 

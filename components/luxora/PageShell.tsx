@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { WaterBackdrop } from "./WaterBackdrop";
 import { MotionConfig } from "motion/react";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
@@ -25,15 +26,16 @@ export function PageShell({
 }) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh bg-white">
-        <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/85 backdrop-blur-[12px]">
-          <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-2 sm:px-6 lg:px-8">
+      <div className="min-h-dvh">
+        <WaterBackdrop />
+        <header className="[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] sticky top-0 z-40 bg-[rgba(30,70,110,0.45)] backdrop-blur-xl backdrop-saturate-[1.6] shadow-[inset_0_-1px_0_rgba(255,255,255,0.3)] text-white">
+          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-2 sm:px-6 lg:px-8">
             {/* Brand mark is a link, never a heading */}
             <Link href="/" aria-label="Manantial, inicio" className="flex h-11 items-center px-0 text-[19px] font-semibold tracking-[-0.03em] text-ink">
               Manantial
             </Link>
             <div className="flex items-center gap-1">
-              <Link href="/productos" className="press hidden h-11 items-center rounded-full px-4 text-[14.5px] font-medium text-ink hover:bg-surface-2 sm:flex">
+              <Link href="/#catalog" className="press hidden h-11 items-center rounded-full px-4 text-[14.5px] font-medium text-ink hover:bg-surface-2 sm:flex">
                 Ver productos
               </Link>
               <BurgerMenu />
@@ -41,14 +43,16 @@ export function PageShell({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1200px] px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+32px)] sm:px-6 sm:pt-6 lg:px-8">
+        <main className="mx-auto max-w-[1440px] px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+32px)] sm:px-6 sm:pt-6 lg:px-8">
+          <div className="glass-strong rounded-[22px] p-4 sm:rounded-[28px] sm:p-8">
           {breadcrumb && <Breadcrumb items={breadcrumb} />}
-          <div className={breadcrumb ? "mt-1 sm:mt-4" : "mt-2 sm:mt-6"}>
+          <div className={breadcrumb ? "mt-1 sm:mt-4" : ""}>
             {eyebrow && <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase sm:text-[13px]">{eyebrow}</p>}
             <h1 className="t-h1-page mt-1 max-w-[22ch]">{title}</h1>
             {intro && <div className="t-lead mt-2 sm:mt-3">{intro}</div>}
           </div>
           <div className="mt-4 sm:mt-8">{children}</div>
+          </div>
           <SiteFooter />
         </main>
       </div>
@@ -84,5 +88,5 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
 
 /** White card with the shared hairline border. */
 export function Panel({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-[22px] border border-black/[0.06] bg-white ${className}`}>{children}</div>;
+  return <div className={`rounded-[22px] bg-white/10 ring-1 ring-white/25 ${className}`}>{children}</div>;
 }

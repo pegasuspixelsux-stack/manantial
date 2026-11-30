@@ -84,7 +84,7 @@ export function InventoryPage() {
       <VehicleDialog open={editing !== null} vehicle={editing} onClose={() => setEditingId(null)} />
       <ConfirmDialog
         open={deleting !== null}
-        title={deleting ? `¿Eliminar ${vehicleTitle(deleting)} ${deleting.year}?` : ""}
+        title={deleting ? `¿Eliminar ${vehicleTitle(deleting)}?` : ""}
         body="Se borra del inventario y de la tienda. Esta acción no se puede deshacer. Las consultas asociadas se conservan."
         confirmLabel="Eliminar"
         onCancel={() => setDeleting(null)}

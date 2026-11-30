@@ -7,13 +7,12 @@ import { Calculator, ChevronRight, Droplets, Info, Menu, MessageCircle, X, type 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AccountCard } from "./AccountCard";
-import { COUNTRIES } from "@/lib/countries";
 import { OPEN_SECTION_EVENT } from "@/lib/infoSections";
 
 export const SITE_LINKS: { href: string; label: string; description: string; icon: LucideIcon }[] = [
-  { href: "/productos", label: "Productos", description: "Botellas de 600 ml y 1 L, bidones de 6 L y 20 L", icon: Droplets },
+  { href: "/#catalog", label: "Productos", description: "Botellas de 600 ml y 1 L, bidones de 6 L y 20 L", icon: Droplets },
   { href: "/calculadora", label: "Calculadora de agua", description: "¿Cuánta agua necesita tu casa?", icon: Calculator },
-  { href: "/about", label: "Sobre nosotros", description: "Nuestra agua, el manantial y cómo trabajamos", icon: Info },
+  { href: "/about", label: "Quiénes somos", description: "Nuestra planta en la Sierra de las Ánimas", icon: Info },
   { href: "/contact", label: "Contacto", description: "Pedidos mayoristas, WhatsApp y zonas de entrega", icon: MessageCircle },
 ];
 
@@ -161,23 +160,6 @@ function Drawer({ onClose, returnFocus }: { onClose: () => void; returnFocus: Re
             })}
           </ul>
 
-          {/* Markets: country landing pages */}
-          <h2 className="mt-4 px-3 text-[12px] font-semibold tracking-[0.12em] text-muted uppercase">Países</h2>
-          <ul className="mt-1 grid grid-cols-2 gap-2 px-1">
-            {COUNTRIES.map((c) => (
-              <li key={c.code}>
-                <Link
-                  href={`/${c.code}`}
-                  onClick={onClose}
-                  aria-current={pathname === `/${c.code}` ? "page" : undefined}
-                  className="press flex min-h-12 items-center gap-2 rounded-[14px] bg-surface-2 px-3 text-[15px] font-semibold text-ink hover:bg-surface"
-                >
-                  <span aria-hidden>{c.flag}</span>
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </nav>
 
         <div className="border-t border-black/[0.06] p-4" onClick={(e) => (e.target as HTMLElement).closest("a") && onClose()}>

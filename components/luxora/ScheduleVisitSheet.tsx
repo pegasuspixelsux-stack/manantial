@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Loader2 } from "lucide-react";
 import { useId, useMemo, useState, type FormEvent } from "react";
@@ -14,7 +15,7 @@ const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 export function ScheduleVisitSheet({ car, mode, onClose }: { car: Vehicle; mode: VisitMode | null; onClose: () => void }) {
   return (
-    <Sheet open={mode !== null} onClose={onClose} title={mode === "inquiry" ? "Consultar precio por cantidad" : mode === "similar" ? "Avisarme cuando haya stock" : "Pedir con entrega a domicilio"}>
+    <Sheet open={mode !== null} onClose={onClose} title={mode === "inquiry" ? "Consultar precio por cantidad" : mode === "similar" ? "Avisarme cuando haya stock" : "Hacer un pedido mayorista"}>
       {mode && <VisitForm key={mode} car={car} mode={mode} onDone={onClose} />}
     </Sheet>
   );
@@ -97,7 +98,7 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
   }
 
   const field = (invalid: boolean) =>
-    `h-12 w-full rounded-[14px] bg-surface px-4 text-[16px] text-ink outline-none transition-shadow duration-200 placeholder:text-muted focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] ${
+    `h-12 w-full rounded-[14px] bg-surface px-4 text-[16px] text-ink outline-none transition-shadow duration-200 placeholder:text-muted focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)] ${
       invalid ? "shadow-[0_0_0_1.5px_#D70015]" : ""
     }`;
 
@@ -225,7 +226,7 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
               name="message"
               rows={3}
               placeholder={isVisit ? "Av. Brasil 2450, apto 3 · Quiero 2 unidades…" : isSimilar ? "¿Cuándo vuelve a entrar?" : "Necesito 20 bidones por mes para la oficina…"}
-              className="w-full resize-none rounded-[14px] bg-surface p-4 text-[16px] outline-none placeholder:text-muted focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)]"
+              className="w-full resize-none rounded-[14px] bg-surface p-4 text-[16px] outline-none placeholder:text-muted focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]"
             />
           </Field>
 
@@ -239,7 +240,17 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
             {state === "sending" && <Loader2 size={18} className="animate-spin" aria-hidden />}
             {state === "sending" ? "Enviando…" : isVisit ? "Hacer pedido" : isSimilar ? "Avisarme" : "Enviar consulta"}
           </button>
-          <p className="-mt-2 text-center text-[12px] text-muted">Pagás al recibir (efectivo, débito o transferencia). Solo usamos tus datos para este pedido.</p>
+          <p className="-mt-2 text-center text-[12px] text-muted">
+            Al enviar aceptás que usemos tus datos para gestionar este pedido, según la{" "}
+            <Link href="/privacidad" className="font-semibold text-ink underline underline-offset-2">
+              Política de privacidad
+            </Link>{" "}
+            y los{" "}
+            <Link href="/terminos" className="font-semibold text-ink underline underline-offset-2">
+              Términos
+            </Link>
+            .
+          </p>
         </motion.form>
       )}
     </AnimatePresence>

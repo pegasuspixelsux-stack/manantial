@@ -22,7 +22,7 @@ function seoTitle(v: Vehicle) {
 function seoDescription(v: Vehicle) {
   const d =
     `${vehicleTitle(v)} ${v.brand}: ${packLabel(v).toLowerCase()} de ${formatVolume(v.volumeMl)}, ${v.container.toLowerCase()}. ` +
-    `${formatPrice(v.price)} (${formatPricePerLiter(v)}). ${v.status === "sold" ? "Sin stock por ahora" : "Envío a domicilio"} en ${v.city ? `${v.city}, ` : ""}${v.country}.`;
+    `${formatPrice(v.price)} (${formatPricePerLiter(v)}). ${v.status === "sold" ? "Sin stock por ahora" : "Venta mayorista"} en ${v.city ? `${v.city}, ` : ""}${v.country}.`;
   return clampDescription(d);
 }
 

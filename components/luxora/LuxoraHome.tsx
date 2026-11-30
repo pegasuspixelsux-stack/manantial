@@ -4,7 +4,6 @@ import { MotionConfig } from "motion/react";
 import { HeroBanner } from "./HeroBanner";
 import { SiteFooter } from "./SiteFooter";
 import { ChevronRight, MapPin, MessageCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CategoryChips } from "./CategoryChips";
 import {
@@ -34,6 +33,9 @@ import { isListed, type Vehicle } from "@/lib/inventory";
 import { DEFAULT_LOCATION } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
 import { InfoSections } from "./InfoSections";
+import { WaterBackdrop } from "./WaterBackdrop";
+import { AboutPlantSection } from "./AboutPlantSection";
+import { FaqSection, HowWeWorkSection } from "./HowWeWorkSection";
 import { OPEN_SECTION_EVENT } from "@/lib/infoSections";
 
 const COLUMNS_KEY = "luxora:columns";
@@ -51,10 +53,14 @@ type OpenSheet = "filters" | "location" | "notifications" | null;
 
 
 export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } = {}) {
-  const router = useRouter();
   const [tab, setTab] = useState<Tab>("home");
-  /** "Productos" opens the catalog page; the other tabs switch panels here. */
-  const selectTab = (t: Tab) => (t === "products" ? router.push("/productos") : setTab(t));
+  /** "Productos" scrolls to the catalog section (there is no separate catalog page); the other tabs switch panels. */
+  const selectTab = (t: Tab) => {
+    if (t === "products") {
+      setTab("home");
+      scrollToResults();
+    } else setTab(t);
+  };
   const [category, setCategory] = useState<CategoryFilter>(ALL_CARS);
   const [expandedFor, setExpandedFor] = useState<CategoryFilter | null>(null);
   const [query, setQuery] = useState("");
@@ -133,7 +139,8 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="@container min-h-dvh bg-white">
+      <div className="@container min-h-dvh">
+        <WaterBackdrop />
         {/* Same single-column layout at every size; the column widens on tablet/desktop */}
         <div className="relative mx-auto w-full max-w-[1440px]">
           <div>
@@ -160,8 +167,8 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                     letting it stay pinned under the sticky top bar while the page scrolls.
                     Desktop: search takes half the row, category pills share the other half.
                   */}
-                  <div className="max-sm:contents sm:mt-6 lg:flex lg:items-center lg:gap-6">
-                    <div className="mt-2 max-sm:sticky max-sm:top-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:z-20 max-sm:pb-2 max-sm:-mx-2 max-sm:bg-white/90 max-sm:px-2 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150 sm:mt-0 lg:w-1/2 lg:shrink-0">
+                  <div className="max-sm:contents sm:glass sm:mt-6 sm:rounded-[28px] sm:p-3 lg:flex lg:items-center lg:gap-6 lg:rounded-full lg:p-2 lg:pr-5">
+                    <div className="max-sm:glass max-sm:sticky max-sm:top-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:z-20 max-sm:mt-3 max-sm:rounded-[26px] max-sm:p-1.5 lg:w-1/2 lg:shrink-0">
                       <SearchFilterBar
                         query={query}
                         onQueryChange={setQuery}
@@ -172,12 +179,12 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                       />
                     </div>
 
-                    <div className="-mt-1 sm:mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
+                    <div className="max-sm:glass max-sm:mt-2 max-sm:rounded-full max-sm:px-3 sm:mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
                       <CategoryChips value={category} onChange={setCategory} />
                     </div>
                   </div>
 
-                  <section id="catalog" aria-labelledby="results-title" className="mt-1 scroll-mt-2 sm:mt-6 sm:scroll-mt-4 lg:scroll-mt-24">
+                  <section id="catalog" aria-labelledby="results-title" className="glass mt-2 scroll-mt-2 rounded-[22px] p-2.5 sm:mt-4 sm:scroll-mt-4 sm:rounded-[28px] sm:p-5 lg:scroll-mt-24">
                     <div className="mb-2 flex items-baseline justify-between sm:mb-4">
                       <h2 id="results-title" className="t-h2">
                         {category === ALL_CARS ? "Productos" : `Presentación ${category}`}
@@ -200,6 +207,11 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                     )}
                   </section>
 
+                  {/* sm+: inline sections. Phones get the same content as collapsibles in InfoSections. */}
+                  <HowWeWorkSection className="glass mt-16 rounded-[28px] p-8 max-sm:hidden lg:mt-20 lg:p-12" />
+                  <AboutPlantSection className="mt-16 max-sm:hidden lg:mt-20" />
+                  <FaqSection className="max-sm:hidden sm:mt-16 lg:mt-20" />
+
                   <InfoSections />
                 </>
               ) : (
@@ -207,10 +219,17 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
               )}
 
               <SiteFooter
+                withContact
                 category={category}
+                location={location}
                 onCategory={(c) => {
                   setTab("home");
                   setCategory(c);
+                  scrollToResults();
+                }}
+                onLocation={(l) => {
+                  setLocation(l);
+                  setTab("home");
                   scrollToResults();
                 }}
               />
@@ -249,14 +268,14 @@ function scrollToResults() {
 
 function ProfileTab() {
   return (
-    <section aria-labelledby="profile-title" className="mt-2 sm:mt-8">
+    <section aria-labelledby="profile-title" className="glass mt-2 rounded-[22px] p-4 sm:mt-8 sm:rounded-[28px] sm:p-8">
       <h1 id="profile-title" className="t-h1-page">Perfil</h1>
       <p className="mt-1 text-[14.5px] text-muted">Tu cuenta y accesos rápidos.</p>
       <div className="mt-2 max-w-[560px] sm:mt-5">
         <AccountCard />
       </div>
       <nav aria-label="Accesos rápidos" className="mt-2 max-w-[560px] sm:mt-4">
-        <ul className="overflow-hidden rounded-[18px] border border-black/[0.06] bg-white">
+        <ul className="overflow-hidden rounded-[18px] bg-white/10 ring-1 ring-white/25">
           {SITE_LINKS.map(({ href, label, description, icon: Icon }) => (
             <li key={href} className="border-t border-black/[0.05] first:border-t-0">
               <Link href={href} className="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors duration-150 hover:bg-surface-2">
@@ -277,21 +296,22 @@ function ProfileTab() {
 
 /** Delivery zones along the coast. */
 const ZONES = [
-  { name: "Montevideo", detail: "Toda la ciudad y Ciudad de la Costa. Entregas de lunes a sábado." },
+  { name: "Montevideo", detail: "Toda la ciudad. Entregas de lunes a sábado." },
+  { name: "Canelones", detail: "Ciudad de la Costa, Pando, Las Piedras y la Costa de Oro." },
   { name: "Maldonado", detail: "Maldonado, Punta del Este, La Barra y José Ignacio. Refuerzo en temporada." },
   { name: "Rocha", detail: "La Paloma, La Pedrera, Punta del Diablo y Rocha capital." },
 ];
 
 function ZonesTab() {
   return (
-    <section aria-labelledby="zones-title" className="mt-2 sm:mt-8">
+    <section aria-labelledby="zones-title" className="glass mt-2 rounded-[22px] p-4 sm:mt-8 sm:rounded-[28px] sm:p-8">
       <h1 id="zones-title" className="t-h1-page">Zonas de entrega</h1>
       <p className="mt-1 max-w-[520px] text-[14.5px] text-muted">
         Entregas programadas para restaurantes, hoteles y comercios en la costa.
       </p>
-      <ul className="mt-4 grid max-w-[760px] gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-3">
+      <ul className="mt-4 grid max-w-[1000px] gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         {ZONES.map((z) => (
-          <li key={z.name} className="rounded-[18px] border border-black/[0.06] bg-white p-4">
+          <li key={z.name} className="rounded-[18px] bg-white/45 p-4 ring-1 ring-white/60">
             <p className="flex items-center gap-1.5 text-[16px] font-semibold">
               <MapPin size={16} strokeWidth={2.25} aria-hidden className="text-accent" />
               {z.name}

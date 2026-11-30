@@ -5,13 +5,14 @@ import { ImagePlus, Loader2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { getIdToken } from "@/lib/auth";
 import { ikUrl, isImageKitConfigured, uploadToImageKit } from "@/lib/imagekit";
-import { CATEGORIES, type Category, type Location } from "@/components/luxora/data";
+import { CATEGORIES, WATER_TYPES, type Category, type Location, type WaterType } from "@/components/luxora/data";
+import { BRAND } from "@/lib/catalog";
 import { useLocations } from "@/lib/locations";
 import { dealerNameOf } from "@/lib/locationsData";
 import { useDealer } from "./DealerProvider";
 import { VEHICLE_STATUS_LABEL, vehicleTitle, type Vehicle, type VehicleStatus } from "./data";
 
-/** Add a new car, or edit an existing one when `vehicle` is given. */
+/** Add a new product, or edit an existing one when `vehicle` is given. */
 export function VehicleDialog({ open, vehicle, onClose }: { open: boolean; vehicle?: Vehicle | null; onClose: () => void }) {
   return <AnimatePresence>{open && <Dialog key={vehicle?.id ?? "new"} vehicle={vehicle ?? null} onClose={onClose} />}</AnimatePresence>;
 }
@@ -25,9 +26,6 @@ type Photo =
   | { kind: "existing"; key: string; url: string; fileId: string | null }
   | { kind: "new"; key: string; file: File; preview: string };
 
-const TRANSMISSIONS = ["Automática", "Doble embrague", "Manual"];
-const FUELS = ["Nafta", "Diésel", "Híbrido", "Eléctrico"];
-const DRIVETRAINS = ["RWD", "AWD", "FWD", "4WD"];
 
 /** Keep a stored value selectable even if it isn't one of the standard options. */
 const withValue = (options: string[], value?: string) => (value && !options.includes(value) ? [value, ...options] : options);
@@ -78,12 +76,12 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     const text = (k: string) => String(d.get(k) ?? "").trim();
-    const make = text("make");
-    const model = text("model");
-    const year = Number(d.get("year"));
+    const name = text("name");
     const price = Number(d.get("price"));
-    const mileage = Number(d.get("mileage"));
-    if (!make || !model || !year || !price) return setError("Completá marca, modelo, año y precio de venta.");
+    const volumeMl = Number(d.get("volumeMl"));
+    const packSize = Math.max(1, Number(d.get("packSize")) || 1);
+    const stock = Math.max(0, Number(d.get("stock")) || 0);
+    if (!name || !price || !volumeMl) return setError("Completá nombre, volumen y precio.");
     if (photos.length === 0) return setError("Agregá al menos una foto.");
     setBusy(true);
     setError(null);
@@ -116,26 +114,21 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
       const locName = text("location");
       const loc = locations.find((l) => l.name === locName);
       const data = {
-        make,
-        model,
-        trim: text("trim"),
-        year,
-        price,
-        mileage,
+        brand: vehicle?.brand ?? BRAND,
+        name,
         category: text("category") as Category,
+        waterType: text("waterType") as WaterType,
+        volumeMl,
+        packSize,
+        container: text("container"),
+        description: text("description"),
+        price,
+        stock,
         location: locName as Location,
         country: loc?.country ?? vehicle?.country ?? "Uruguay",
         city: loc?.city ?? vehicle?.city ?? "",
         dealerId: loc?.id ?? vehicle?.dealerId ?? "",
-        dealerName: loc ? dealerNameOf(loc) : (vehicle?.dealerName ?? "LUXORA"),
-        engine: text("engine"),
-        horsepower: Number(d.get("horsepower")) || 0,
-        transmission: text("transmission"),
-        drivetrain: text("drivetrain"),
-        fuel: text("fuel"),
-        exteriorColor: text("exteriorColor"),
-        interiorColor: text("interiorColor"),
-        vin: text("vin").toUpperCase(),
+        dealerName: loc ? dealerNameOf(loc) : (vehicle?.dealerName ?? BRAND),
         status,
         images,
         imageFileIds,
@@ -143,17 +136,17 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
       if (vehicle) {
         await updateVehicle(vehicle.id, data);
       } else {
-        const n = Date.now() % 1000;
-        await addVehicle({ ...data, stockNumber: `LX-${year}-${String(n).padStart(3, "0")}`, verified: true, published: true });
+        const n = Date.now() % 10000;
+        await addVehicle({ ...data, sku: `MAN-${String(n).padStart(4, "0")}`, featured: false, published: true });
       }
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo guardar el auto.");
+      setError(err instanceof Error ? err.message : "No se pudo guardar el producto.");
       setBusy(false);
     }
   }
 
-  const field = "h-12 w-full rounded-[12px] bg-surface px-3.5 text-[15px] font-normal text-ink outline-none focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)]";
+  const field = "h-12 w-full rounded-[12px] bg-surface px-3.5 text-[15px] font-normal text-ink outline-none focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]";
   const label = "flex flex-col gap-1.5 text-[13px] font-semibold";
   const v = vehicle;
 
@@ -176,9 +169,9 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
         <div className="flex items-center justify-between border-b border-black/[0.06] py-2 pr-2 pl-5">
           <div className="min-w-0">
             <h2 id={titleId} className="truncate text-[17px] font-semibold tracking-[-0.015em]">
-              {editing ? `Editar ${vehicleTitle(v!)} ${v!.year}` : "Agregar auto a la venta"}
+              {editing ? `Editar ${vehicleTitle(v!)}` : "Agregar producto"}
             </h2>
-            {editing && <p className="text-[12.5px] text-muted tabular-nums">{v!.stockNumber}</p>}
+            {editing && <p className="text-[12.5px] text-muted tabular-nums">{v!.sku}</p>}
           </div>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Cerrar" className="press grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface">
             <X size={18} aria-hidden />
@@ -257,22 +250,16 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <label className={label}>Marca<input name="make" defaultValue={v?.make} className={field} placeholder="Porsche" /></label>
-            <label className={label}>Modelo<input name="model" defaultValue={v?.model} className={field} placeholder="911" /></label>
-            <label className={label}>Versión<input name="trim" defaultValue={v?.trim} className={field} placeholder="Carrera S" /></label>
-            <label className={label}>Año<input name="year" type="number" inputMode="numeric" defaultValue={v?.year ?? 2025} className={`${field} tabular-nums`} /></label>
-            <label className={label}>Precio de venta (US$)<input name="price" type="number" inputMode="numeric" defaultValue={v?.price} placeholder="148900" className={`${field} tabular-nums`} /></label>
-            <label className={label}>Kilometraje (km)<input name="mileage" type="number" inputMode="numeric" defaultValue={v?.mileage} placeholder="4200" className={`${field} tabular-nums`} /></label>
-            <label className={label}>Categoría<select name="category" defaultValue={v?.category} className={field}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-            <label className={label}>Transmisión<select name="transmission" defaultValue={v?.transmission} className={field}>{withValue(TRANSMISSIONS, v?.transmission).map((o) => <option key={o}>{o}</option>)}</select></label>
-            <label className={label}>Combustible<select name="fuel" defaultValue={v?.fuel} className={field}>{withValue(FUELS, v?.fuel).map((o) => <option key={o}>{o}</option>)}</select></label>
-            <label className={label}>Motor<input name="engine" defaultValue={v?.engine} className={field} placeholder="3.0L flat-6 turbo" /></label>
-            <label className={label}>Potencia (HP)<input name="horsepower" type="number" inputMode="numeric" defaultValue={v?.horsepower || undefined} placeholder="443" className={`${field} tabular-nums`} /></label>
-            <label className={label}>Tracción<select name="drivetrain" defaultValue={v?.drivetrain} className={field}>{withValue(DRIVETRAINS, v?.drivetrain).map((o) => <option key={o}>{o}</option>)}</select></label>
+            <label className={`${label} col-span-2 sm:col-span-3`}>Nombre<input name="name" defaultValue={v?.name} className={field} placeholder="Agua mineral sin gas 600 ml" /></label>
+            <label className={label}>Presentación<select name="category" defaultValue={v?.category} className={field}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+            <label className={label}>Tipo de agua<select name="waterType" defaultValue={v?.waterType} className={field}>{WATER_TYPES.map((w) => <option key={w}>{w}</option>)}</select></label>
+            <label className={label}>Volumen (ml)<input name="volumeMl" type="number" inputMode="numeric" defaultValue={v?.volumeMl} placeholder="600" className={`${field} tabular-nums`} /></label>
+            <label className={label}>Unidades por pack<input name="packSize" type="number" inputMode="numeric" min={1} defaultValue={v?.packSize ?? 1} className={`${field} tabular-nums`} /></label>
+            <label className={label}>Precio (UYU)<input name="price" type="number" inputMode="decimal" defaultValue={v?.price} placeholder="45" className={`${field} tabular-nums`} /></label>
+            <label className={label}>Stock<input name="stock" type="number" inputMode="numeric" min={0} defaultValue={v?.stock ?? 0} className={`${field} tabular-nums`} /></label>
+            <label className={`${label} col-span-2`}>Envase<input name="container" defaultValue={v?.container} className={field} placeholder="Botella PET 100% reciclable" /></label>
             <label className={label}>Ubicación<select name="location" defaultValue={v?.location} className={field}>{withValue(locations.map((l) => l.name), v?.location).map((o) => <option key={o}>{o}</option>)}</select></label>
-            <label className={label}>Color exterior<input name="exteriorColor" defaultValue={v?.exteriorColor} className={field} placeholder="Plata GT" /></label>
-            <label className={label}>Interior<input name="interiorColor" defaultValue={v?.interiorColor} className={field} placeholder="Cuero negro" /></label>
-            <label className={`${label} col-span-2 sm:col-span-3`}>VIN<input name="vin" defaultValue={v?.vin} className={`${field} uppercase tabular-nums`} maxLength={17} placeholder="17 caracteres" /></label>
+            <label className={`${label} col-span-2 sm:col-span-3`}>Descripción<textarea name="description" defaultValue={v?.description} rows={3} className="w-full resize-none rounded-[12px] bg-surface p-3.5 text-[15px] font-normal text-ink outline-none focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]" /></label>
           </div>
 
           <div role="radiogroup" aria-label="Estado" className="grid grid-cols-3 rounded-[12px] bg-surface p-1">
@@ -291,7 +278,7 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
           <button type="button" onClick={onClose} disabled={busy} className="press h-11 rounded-full px-5 text-[14px] font-semibold hover:bg-surface">Cancelar</button>
           <button type="submit" disabled={busy} className="press flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-white disabled:opacity-70">
             {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
-            {busy ? "Guardando…" : editing ? "Guardar cambios" : "Guardar auto"}
+            {busy ? "Guardando…" : editing ? "Guardar cambios" : "Guardar producto"}
           </button>
         </div>
       </motion.form>

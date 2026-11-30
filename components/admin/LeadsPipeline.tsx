@@ -72,7 +72,7 @@ export function LeadsPipeline() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="relative flex h-[46px] min-w-0 flex-1 items-center rounded-[12px] border border-black/[0.06] bg-white focus-within:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] sm:w-64 sm:flex-none">
+          <label className="relative flex h-[46px] min-w-0 flex-1 items-center rounded-[12px] border border-black/[0.06] bg-white focus-within:shadow-[0_0_0_2px_rgba(0,102,204,0.55)] sm:w-64 sm:flex-none">
             <Search size={16} aria-hidden className="pointer-events-none absolute left-3 text-muted" />
             <input
               type="search"
@@ -394,7 +394,7 @@ function LeadDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
               }}
               rows={4}
               placeholder="Lo llamé, le interesa financiar…"
-              className="resize-none rounded-[12px] bg-surface p-3 text-[15px] font-normal outline-none focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)]"
+              className="resize-none rounded-[12px] bg-surface p-3 text-[15px] font-normal outline-none focus:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]"
             />
           </label>
         </div>

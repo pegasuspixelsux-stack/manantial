@@ -16,8 +16,8 @@ export const FAQS: { q: string; a: string }[] = [
     a: "La primera vez comprás el bidón con envase incluido. Después pagás solo la recarga: cuando te llevamos uno lleno, retiramos el vacío, que se higieniza y se vuelve a llenar.",
   },
   {
-    q: "¿Hacen envíos a domicilio?",
-    a: "Sí, de lunes a sábado en la costa: Montevideo, Maldonado y Rocha. Al hacer el pedido elegís el día y la franja horaria, y te confirmamos por WhatsApp.",
+    q: "¿Venden a particulares o hacen entregas a domicilio?",
+    a: "No. Vendemos solo por mayor a restaurantes, hoteles y comercios. Las entregas a negocios son de lunes a sábado en Montevideo, Canelones, Maldonado y Rocha, en el día y la franja horaria que coordinemos.",
   },
   {
     q: "¿Cómo pago?",
@@ -39,7 +39,7 @@ export function FaqContent() {
     <ul className="flex flex-col gap-2">
       {FAQS.map(({ q, a }) => (
         <li key={q}>
-          <details className="group rounded-[18px] bg-white">
+          <details className="group rounded-[18px] bg-white/10 ring-1 ring-white/25">
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-ink">{q}</span>
               <ChevronDown size={18} aria-hidden className="shrink-0 text-muted transition-transform duration-200 group-open:rotate-180" />

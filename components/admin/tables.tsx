@@ -1,6 +1,5 @@
 "use client";
 
-import { formatMileage } from "@/lib/inventory";
 import { TIME_SLOTS } from "@/lib/leads";
 import { formatMoney, formatRelative, vehicleTitle, type Lead, type LeadStage, type Vehicle, type VehicleStatus } from "./data";
 import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
@@ -63,7 +62,7 @@ export function VehiclesTable({
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[14px] font-semibold text-ink">
-                        {v.year} {vehicleTitle(v)}
+                        {vehicleTitle(v)}
                       </p>
                       <p className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted tabular-nums">
                         {v.published === false && (
@@ -72,7 +71,7 @@ export function VehiclesTable({
                           </span>
                         )}
                         <span className="truncate">
-                          {v.trim} · {formatMileage(v.mileage)}
+                          {v.sku} · Stock {v.stock}
                         </span>
                       </p>
                     </div>
@@ -83,13 +82,13 @@ export function VehiclesTable({
                   {onStatusChange ? (
                     <select
                       value={v.status}
-                      aria-label={`Estado de ${vehicleTitle(v)} ${v.year}`}
+                      aria-label={`Estado de ${vehicleTitle(v)}`}
                       onChange={(e) => onStatusChange(v.id, e.target.value as VehicleStatus)}
                       className="h-11 cursor-pointer rounded-[10px] bg-surface px-2.5 text-[13px] font-semibold"
                     >
-                      <option value="available">Disponible</option>
-                      <option value="reserved">Reservado</option>
-                      <option value="sold">Vendido</option>
+                      <option value="available">En stock</option>
+                      <option value="reserved">Últimas unidades</option>
+                      <option value="sold">Sin stock</option>
                     </select>
                   ) : (
                     <VehicleStatusBadge status={v.status} />
@@ -102,17 +101,17 @@ export function VehiclesTable({
                   <td className={`${TD} !pl-0`}>
                     <div className="flex items-center justify-end gap-0.5">
                       <IconAction
-                        label={v.published === false ? `Publicar ${vehicleTitle(v)} ${v.year}` : `Despublicar ${vehicleTitle(v)} ${v.year}`}
+                        label={v.published === false ? `Publicar ${vehicleTitle(v)}` : `Despublicar ${vehicleTitle(v)}`}
                         tooltip={v.published === false ? "Publicar" : "Despublicar"}
                         onClick={() => actions.onTogglePublished(v)}
                         pressed={v.published !== false}
                       >
                         {v.published === false ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
                       </IconAction>
-                      <IconAction label={`Editar ${vehicleTitle(v)} ${v.year}`} tooltip="Editar" onClick={() => actions.onEdit(v)}>
+                      <IconAction label={`Editar ${vehicleTitle(v)}`} tooltip="Editar" onClick={() => actions.onEdit(v)}>
                         <Pencil size={17} aria-hidden />
                       </IconAction>
-                      <IconAction label={`Eliminar ${vehicleTitle(v)} ${v.year}`} tooltip="Eliminar" onClick={() => actions.onDelete(v)} destructive>
+                      <IconAction label={`Eliminar ${vehicleTitle(v)}`} tooltip="Eliminar" onClick={() => actions.onDelete(v)} destructive>
                         <Trash2 size={17} aria-hidden />
                       </IconAction>
                     </div>

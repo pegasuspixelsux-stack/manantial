@@ -3,14 +3,16 @@
 import { ChevronDown, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { INFO_SECTIONS, OPEN_SECTION_EVENT, type InfoSectionId } from "@/lib/infoSections";
-import { AboutContent } from "./AboutPage";
+import { AboutPlantSection } from "./AboutPlantSection";
+import { HowWeWorkSection } from "./HowWeWorkSection";
 import { ContactContent } from "./ContactPage";
 import { FinancingContent } from "./FinancingPage";
 import { FaqContent } from "./FaqContent";
 
 const CONTENT: Record<InfoSectionId, () => ReactNode> = {
   calculadora: () => <FinancingContent />,
-  nosotros: () => <AboutContent />,
+  "como-trabajamos": () => <HowWeWorkSection className="" />,
+  nosotros: () => <AboutPlantSection className="" panel={false} />,
   contacto: () => <ContactContent />,
   preguntas: () => <FaqContent />,
 };
@@ -20,7 +22,8 @@ const CONTENT: Record<InfoSectionId, () => ReactNode> = {
  * sections below the grid.
  * A section opens (and scrolls into view) from `#<id>` in the URL or OPEN_SECTION_EVENT.
  */
-export function InfoSections() {
+/** `exclude`: sections the host page already shows inline (e.g. the homepage FAQ). */
+export function InfoSections({ exclude = [] }: { exclude?: InfoSectionId[] } = {}) {
   const [open, setOpen] = useState<Set<InfoSectionId>>(() => new Set());
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export function InfoSections() {
 
   return (
     <div className="mt-4 flex flex-col gap-2 sm:hidden">
-      {INFO_SECTIONS.map(({ id, label, description, icon }) => (
+      {INFO_SECTIONS.filter((s) => !exclude.includes(s.id)).map(({ id, label, description, icon }) => (
         <Collapsible
           key={id}
           id={id}
@@ -96,7 +99,7 @@ function Collapsible({
       id={id}
       aria-labelledby={`${panelId}-title`}
       // Clears the sticky header + search bar when scrolled to.
-      className="scroll-mt-[calc(max(8px,env(safe-area-inset-top))+124px)] rounded-[22px] bg-surface-2"
+      className="scroll-mt-[calc(max(8px,env(safe-area-inset-top))+124px)] glass rounded-[22px]"
     >
       <h2 id={`${panelId}-title`}>
         <button
@@ -106,7 +109,7 @@ function Collapsible({
           onClick={onToggle}
           className="press flex min-h-16 w-full items-center gap-3 rounded-[22px] px-4 py-3 text-left"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-ink">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-[#0A4C86]">
             <Icon size={19} strokeWidth={2.1} aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
