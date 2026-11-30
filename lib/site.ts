@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 /** Public site settings used for metadata, canonical URLs, sitemap and JSON-LD. */
 export const SITE = {
   name: "Manantial",
-  /** Set NEXT_PUBLIC_SITE_URL to your production domain (no trailing slash). */
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://cars-v5-0.vercel.app").replace(/\/+$/, ""),
+  /** Set NEXT_PUBLIC_SITE_URL to your production domain (no trailing slash); on Vercel it falls back to the project's production URL. */
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+  ).replace(/\/+$/, ""),
   locale: "es_UY",
   description:
     "Agua mineral natural en todos los formatos: botellas de 600 ml y 1 L, bidón de 6 L y bidón de 20 L para dispenser. Envíos a domicilio en Uruguay y Argentina.",
