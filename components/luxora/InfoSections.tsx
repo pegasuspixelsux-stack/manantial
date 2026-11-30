@@ -9,14 +9,14 @@ import { FinancingContent } from "./FinancingPage";
 import { FaqContent } from "./FaqContent";
 
 const CONTENT: Record<InfoSectionId, () => ReactNode> = {
-  financiacion: () => <FinancingContent />,
+  calculadora: () => <FinancingContent />,
   nosotros: () => <AboutContent />,
   contacto: () => <ContactContent />,
   preguntas: () => <FaqContent />,
 };
 
 /**
- * Phone only: Financiación, Sobre nosotros, Contacto and Preguntas frecuentes as collapsible
+ * Phone only: Calculadora de agua, Sobre nosotros, Contacto and Preguntas frecuentes as collapsible
  * sections below the grid.
  * A section opens (and scrolls into view) from `#<id>` in the URL or OPEN_SECTION_EVENT.
  */

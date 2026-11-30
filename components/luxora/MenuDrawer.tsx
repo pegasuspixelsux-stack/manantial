@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Car, ChevronRight, Info, Landmark, Menu, MessageCircle, X, type LucideIcon } from "lucide-react";
+import { Calculator, ChevronRight, Droplets, Info, Menu, MessageCircle, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AccountCard } from "./AccountCard";
@@ -11,10 +11,10 @@ import { COUNTRIES } from "@/lib/countries";
 import { OPEN_SECTION_EVENT } from "@/lib/infoSections";
 
 export const SITE_LINKS: { href: string; label: string; description: string; icon: LucideIcon }[] = [
-  { href: "/cars", label: "Catálogo", description: "Todos los autos a la venta", icon: Car },
-  { href: "/financing", label: "Financiación", description: "Calculá tu cuota y entregá tu auto", icon: Landmark },
-  { href: "/about", label: "Sobre nosotros", description: "Showrooms, inspecciones y publicaciones", icon: Info },
-  { href: "/contact", label: "Contacto", description: "Showrooms, WhatsApp y visitas", icon: MessageCircle },
+  { href: "/productos", label: "Productos", description: "Botellas de 600 ml y 1 L, bidones de 6 L y 20 L", icon: Droplets },
+  { href: "/calculadora", label: "Calculadora de agua", description: "¿Cuánta agua necesita tu casa?", icon: Calculator },
+  { href: "/about", label: "Sobre nosotros", description: "Nuestra agua, el manantial y cómo trabajamos", icon: Info },
+  { href: "/contact", label: "Contacto", description: "Pedidos mayoristas, WhatsApp y zonas de entrega", icon: MessageCircle },
 ];
 
 const noopSubscribe = () => () => {};
@@ -116,7 +116,7 @@ function Drawer({ onClose, returnFocus }: { onClose: () => void; returnFocus: Re
       >
         <div className="flex h-16 shrink-0 items-center justify-between pr-3 pl-5">
           <p id={titleId} className="text-[19px] font-semibold tracking-[-0.03em]">
-            Tu próximo auto
+            Manantial
           </p>
           <button
             type="button"

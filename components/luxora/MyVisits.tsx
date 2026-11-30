@@ -6,6 +6,7 @@ import { CalendarClock, CalendarDays, MessageCircle } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { formatAppointment, readDemoLeads, type Lead } from "@/lib/leads";
 import { formatPrice } from "@/lib/inventory";
+import { isCutoutImage } from "@/lib/catalog";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("storage", cb);
@@ -29,12 +30,12 @@ export function MyVisits({ onBrowse }: { onBrowse: () => void }) {
         <span className="grid size-14 place-items-center rounded-full bg-surface text-ink">
           <CalendarDays size={24} aria-hidden />
         </span>
-        <h1 id="visits-title" className="t-h1-page mt-4">Todavía no tenés visitas</h1>
+        <h1 id="visits-title" className="t-h1-page mt-4">Todavía no tenés pedidos</h1>
         <p className="mt-1 max-w-[270px] text-[14.5px] leading-snug text-muted">
-          Abrí cualquier auto y tocá “Agendar visita” para verlo en persona en nuestro showroom.
+          Elegí un producto y hacé tu pedido: te avisamos el día de entrega.
         </p>
         <button type="button" onClick={onBrowse} className="press mt-5 h-11 rounded-full bg-ink px-5 text-[14px] font-semibold text-white">
-          Ver autos a la venta
+          Ver productos
         </button>
       </section>
     );
@@ -47,10 +48,10 @@ export function MyVisits({ onBrowse }: { onBrowse: () => void }) {
       <ul className="mt-2 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {leads.map((l) => (
           <li key={l.id}>
-            <Link href={l.vehicleId ? `/cars/${l.vehicleId}` : "/contact"} className="press flex items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-3">
+            <Link href={l.vehicleId ? `/productos/${l.vehicleId}` : "/contact"} className="press flex items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-3">
               <span className="relative size-16 shrink-0 overflow-hidden rounded-[12px] bg-surface">
                 {l.vehicleImage.startsWith("/") ? (
-                  <Image src={l.vehicleImage} alt="" fill sizes="64px" className="object-cover" />
+                  <Image src={l.vehicleImage} alt="" fill sizes="64px" className={isCutoutImage(l.vehicleImage) ? "object-contain p-1" : "object-cover"} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={l.vehicleImage} alt="" className="size-full object-cover" />

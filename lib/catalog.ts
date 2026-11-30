@@ -1,65 +1,62 @@
 /**
- * Model catalog + taxonomy. Dependency-free so both the storefront and the
+ * Product catalog + taxonomy. Dependency-free so both the storefront and the
  * inventory module can import it without a cycle.
  */
 
-export const CATEGORIES = ["Autos de lujo", "SUVs", "Deportivos", "Sedanes"] as const;
+/** Presentations (sizes) — the storefront's category chips. */
+export const CATEGORIES = ["600 ml", "1 L", "6 L", "Bidón 20 L"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-/** A showroom name (see lib/locations.ts — managed from the dashboard). */
+export const WATER_TYPES = ["Sin gas", "Con gas", "Baja en sodio"] as const;
+export type WaterType = (typeof WATER_TYPES)[number];
+
+/** A sales point name (see lib/locations.ts — managed from the dashboard). */
 export type Location = string;
 
-/** Catalog model template used to generate the sample for-sale inventory. */
-export type CatalogModel = {
+/** Catalog template used to generate the sample for-sale inventory (one per market). */
+export type CatalogProduct = {
+  /** Slug, also the base of the SKU */
   id: string;
   name: string;
-  brand: string;
   category: Category;
-  location: Location;
-  verified: boolean;
+  waterType: WaterType;
+  /** Volume of ONE container, in millilitres */
+  volumeMl: number;
+  /** Containers per sale unit (1 = individual) */
+  packSize: number;
+  container: string;
+  /** Price in Uruguayan pesos (UYU) for the sale unit */
+  price: number;
+  featured: boolean;
   image: string;
-  seats: number;
-  horsepower: number;
-  zeroToHundred: number;
-  fuel: "Nafta" | "Diésel" | "Híbrido" | "Eléctrico";
-  transmission: "Automática" | "Doble embrague";
+  description: string;
 };
 
-export const CATALOG: CatalogModel[] = [
-  // Autos de lujo
-  { id: "rolls-royce-wraith", name: "Rolls-Royce Wraith", brand: "Rolls-Royce", category: "Autos de lujo", location: "Uruguay", verified: true, image: "/cars/rolls-royce-wraith.jpg", seats: 4, horsepower: 624, zeroToHundred: 4.6, fuel: "Nafta", transmission: "Automática" },
-  { id: "mercedes-amg-gt-r", name: "Mercedes-AMG GT R", brand: "Mercedes-Benz", category: "Autos de lujo", location: "Argentina", verified: true, image: "/cars/mercedes-amg-gt-r.jpg", seats: 2, horsepower: 577, zeroToHundred: 3.6, fuel: "Nafta", transmission: "Doble embrague" },
-  { id: "audi-rs6-avant", name: "Audi RS6 Avant", brand: "Audi", category: "Autos de lujo", location: "Uruguay", verified: false, image: "/cars/audi-rs6-avant.jpg", seats: 5, horsepower: 591, zeroToHundred: 3.6, fuel: "Nafta", transmission: "Automática" },
-  { id: "bugatti-chiron", name: "Bugatti Chiron", brand: "Bugatti", category: "Autos de lujo", location: "Argentina", verified: true, image: "/cars/bugatti-chiron.jpg", seats: 2, horsepower: 1479, zeroToHundred: 2.4, fuel: "Nafta", transmission: "Doble embrague" },
+export const BRAND = "Manantial";
 
-  { id: "lamborghini-aventador-s", name: "Lamborghini Aventador S", brand: "Lamborghini", category: "Autos de lujo", location: "Uruguay", verified: true, image: "/cars/lamborghini-aventador-s.jpg", seats: 2, horsepower: 730, zeroToHundred: 2.9, fuel: "Nafta", transmission: "Automática" },
-  { id: "laferrari", name: "Ferrari LaFerrari", brand: "Ferrari", category: "Autos de lujo", location: "Argentina", verified: true, image: "/cars/laferrari.jpg", seats: 2, horsepower: 950, zeroToHundred: 2.4, fuel: "Híbrido", transmission: "Doble embrague" },
+/** Background-removed bottle shots (transparent WebP, cropped tight) — shown with breathing room. */
+export const isCutoutImage = (src: string) => src.startsWith("/manantial/");
 
-  // SUVs
-  { id: "mercedes-g-class", name: "Mercedes-AMG G 63", brand: "Mercedes-Benz", category: "SUVs", location: "Uruguay", verified: true, image: "/cars/mercedes-g-class.jpg", seats: 5, horsepower: 577, zeroToHundred: 4.5, fuel: "Nafta", transmission: "Automática" },
-  { id: "range-rover-autobiography", name: "Range Rover Autobiography", brand: "Land Rover", category: "SUVs", location: "Argentina", verified: true, image: "/cars/range-rover-autobiography.jpg", seats: 5, horsepower: 523, zeroToHundred: 4.6, fuel: "Nafta", transmission: "Automática" },
-  { id: "range-rover-sport", name: "Range Rover Sport", brand: "Land Rover", category: "SUVs", location: "Argentina", verified: false, image: "/cars/range-rover-sport.jpg", seats: 5, horsepower: 350, zeroToHundred: 6.6, fuel: "Diésel", transmission: "Automática" },
-  { id: "volvo-xc60", name: "Volvo XC60 Recharge", brand: "Volvo", category: "SUVs", location: "Uruguay", verified: true, image: "/cars/volvo-xc60.jpg", seats: 5, horsepower: 455, zeroToHundred: 4.8, fuel: "Híbrido", transmission: "Automática" },
-
-  { id: "ford-expedition", name: "Ford Expedition Platinum", brand: "Ford", category: "SUVs", location: "Argentina", verified: false, image: "/cars/ford-expedition.jpg", seats: 8, horsepower: 440, zeroToHundred: 6.2, fuel: "Nafta", transmission: "Automática" },
-  { id: "ford-explorer", name: "Ford Explorer Platinum", brand: "Ford", category: "SUVs", location: "Argentina", verified: true, image: "/cars/ford-explorer.jpg", seats: 7, horsepower: 400, zeroToHundred: 5.5, fuel: "Nafta", transmission: "Automática" },
-
-  // Deportivos
-  { id: "porsche-911-gt3", name: "Porsche 911 GT3", brand: "Porsche", category: "Deportivos", location: "Argentina", verified: true, image: "/cars/porsche-911-gt3.jpg", seats: 2, horsepower: 503, zeroToHundred: 3.4, fuel: "Nafta", transmission: "Doble embrague" },
-  { id: "ferrari-f8-tributo", name: "Ferrari F8 Tributo", brand: "Ferrari", category: "Deportivos", location: "Uruguay", verified: true, image: "/cars/ferrari-f8-tributo.jpg", seats: 2, horsepower: 710, zeroToHundred: 2.9, fuel: "Nafta", transmission: "Doble embrague" },
-  { id: "lamborghini-huracan-evo", name: "Lamborghini Huracán EVO", brand: "Lamborghini", category: "Deportivos", location: "Argentina", verified: false, image: "/cars/lamborghini-huracan-evo.jpg", seats: 2, horsepower: 631, zeroToHundred: 2.9, fuel: "Nafta", transmission: "Doble embrague" },
-  { id: "mclaren-720s", name: "McLaren 720S", brand: "McLaren", category: "Deportivos", location: "Uruguay", verified: true, image: "/cars/mclaren-720s.jpg", seats: 2, horsepower: 710, zeroToHundred: 2.9, fuel: "Nafta", transmission: "Doble embrague" },
-
-  { id: "audi-r8-v10", name: "Audi R8 V10", brand: "Audi", category: "Deportivos", location: "Uruguay", verified: true, image: "/cars/audi-r8-v10.jpg", seats: 2, horsepower: 602, zeroToHundred: 3.1, fuel: "Nafta", transmission: "Doble embrague" },
-  { id: "bmw-m4-competition", name: "BMW M4 Competition", brand: "BMW", category: "Deportivos", location: "Uruguay", verified: false, image: "/cars/bmw-m4-competition.jpg", seats: 4, horsepower: 503, zeroToHundred: 3.9, fuel: "Nafta", transmission: "Automática" },
-
-  // Sedanes
-  { id: "bmw-7-series", name: "BMW Serie 7", brand: "BMW", category: "Sedanes", location: "Argentina", verified: true, image: "/cars/bmw-7-series.jpg", seats: 5, horsepower: 375, zeroToHundred: 5.4, fuel: "Nafta", transmission: "Automática" },
-  { id: "porsche-panamera", name: "Porsche Panamera", brand: "Porsche", category: "Sedanes", location: "Uruguay", verified: true, image: "/cars/porsche-panamera.jpg", seats: 4, horsepower: 621, zeroToHundred: 3.1, fuel: "Nafta", transmission: "Doble embrague" },
-  { id: "bmw-m5-competition", name: "BMW M5 Competition", brand: "BMW", category: "Sedanes", location: "Argentina", verified: false, image: "/cars/bmw-m5-competition.jpg", seats: 5, horsepower: 617, zeroToHundred: 3.3, fuel: "Nafta", transmission: "Automática" },
-  { id: "audi-rs7-sportback", name: "Audi RS7 Sportback", brand: "Audi", category: "Sedanes", location: "Uruguay", verified: true, image: "/cars/audi-rs7-sportback.jpg", seats: 5, horsepower: 591, zeroToHundred: 3.6, fuel: "Nafta", transmission: "Automática" },
-  { id: "tesla-model-3", name: "Tesla Model 3 Performance", brand: "Tesla", category: "Sedanes", location: "Argentina", verified: true, image: "/cars/tesla-model-3.jpg", seats: 5, horsepower: 510, zeroToHundred: 3.1, fuel: "Eléctrico", transmission: "Automática" },
-  { id: "toyota-camry-xse", name: "Toyota Camry XSE", brand: "Toyota", category: "Sedanes", location: "Argentina", verified: false, image: "/cars/toyota-camry-xse.jpg", seats: 5, horsepower: 301, zeroToHundred: 5.8, fuel: "Nafta", transmission: "Automática" },
+/** The four Manantial formats, one product each (images: public/manantial). */
+export const CATALOG: CatalogProduct[] = [
+  {
+    id: "600ml-sin-gas", name: "Agua mineral sin gas 600 ml", category: "600 ml", waterType: "Sin gas", volumeMl: 600, packSize: 1,
+    container: "Botella PET 100% reciclable", price: 45, featured: true, image: "/manantial/manantial_600.webp",
+    description: "La botella para llevar a todos lados: al gimnasio, a la oficina o en la mochila. Agua mineral natural de manantial, de bajo contenido en sodio.",
+  },
+  {
+    id: "1l-sin-gas", name: "Agua mineral sin gas 1 L", category: "1 L", waterType: "Sin gas", volumeMl: 1000, packSize: 1,
+    container: "Botella PET 100% reciclable", price: 60, featured: true, image: "/manantial/manantial_1l.webp",
+    description: "El litro justo para la mesa o el escritorio: agua mineral natural de manantial, sin gas y de bajo contenido en sodio.",
+  },
+  {
+    id: "6l-sin-gas", name: "Agua mineral sin gas 6 L", category: "6 L", waterType: "Sin gas", volumeMl: 6000, packSize: 1,
+    container: "Bidón PET con manija", price: 150, featured: true, image: "/manantial/manantial_6l.webp",
+    description: "El bidón de 6 litros con manija para cocinar, preparar mate y café, y tener agua para toda la familia.",
+  },
+  {
+    id: "20l-sin-gas", name: "Agua mineral sin gas · Bidón 20 L", category: "Bidón 20 L", waterType: "Sin gas", volumeMl: 20000, packSize: 1,
+    container: "Bidón retornable (canje de envase)", price: 290, featured: true, image: "/manantial/manantial_20l.webp",
+    description: "Bidón de 20 litros para tu dispenser: entregás el vacío y te llevamos uno lleno, sellado e higienizado.",
+  },
 ];
-
-/** "All Cars" chip: every category, shown in a mixed order. */

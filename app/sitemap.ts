@@ -22,8 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const pages: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), lastModified: siteLastmod, changeFrequency: "daily", priority: 1 },
-    { url: absoluteUrl("/cars"), lastModified: siteLastmod, changeFrequency: "daily", priority: 0.9 },
-    { url: absoluteUrl("/financing"), changeFrequency: "monthly", priority: 0.5 },
+    { url: absoluteUrl("/productos"), lastModified: siteLastmod, changeFrequency: "daily", priority: 0.9 },
+    { url: absoluteUrl("/calculadora"), changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.4 },
     { url: absoluteUrl("/contact"), changeFrequency: "monthly", priority: 0.5 },
   ];
@@ -34,17 +34,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (inMarket.length === 0) continue;
     markets.push({ url: absoluteUrl(`/${c.code}`), lastModified: lastmodOf(inMarket), changeFrequency: "daily", priority: 0.9 });
     for (const m of groupByMake(inMarket)) {
-      const byMake = inMarket.filter((v) => v.make === m.make);
+      const byMake = inMarket.filter((v) => v.category === m.make);
       markets.push({ url: absoluteUrl(makePath(c.name, m.make)), lastModified: lastmodOf(byMake), changeFrequency: "weekly", priority: 0.7 });
       for (const mo of m.models) {
-        const byModel = byMake.filter((v) => v.model === mo.model);
+        const byModel = byMake.filter((v) => v.waterType === mo.model);
         markets.push({ url: absoluteUrl(modelPath(c.name, m.make, mo.model)), lastModified: lastmodOf(byModel), changeFrequency: "weekly", priority: 0.6 });
       }
     }
   }
 
   const cars: MetadataRoute.Sitemap = listed.map((v) => ({
-    url: absoluteUrl(`/cars/${v.id}`),
+    url: absoluteUrl(`/productos/${v.id}`),
     lastModified: v.createdAt,
     changeFrequency: "weekly",
     priority: 0.8,

@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 
 /** Public site settings used for metadata, canonical URLs, sitemap and JSON-LD. */
 export const SITE = {
-  name: "LUXORA",
+  name: "Manantial",
   /** Set NEXT_PUBLIC_SITE_URL to your production domain (no trailing slash). */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://cars-v5-0.vercel.app").replace(/\/+$/, ""),
   locale: "es_UY",
   description:
-    "Autos de lujo, deportivos y SUVs a la venta en Uruguay y Argentina. Inspección de 150 puntos, historial verificado y visitas al showroom.",
-  ogImage: "/cars/hero-explore.webp",
+    "Agua mineral natural en todos los formatos: botellas de 600 ml y 1 L, bidón de 6 L y bidón de 20 L para dispenser. Envíos a domicilio en Uruguay y Argentina.",
+  ogImage: "/og.jpg",
   areaServed: ["Uruguay", "Argentina"],
+  /**
+   * Google Business Profile rating shown in the hero. PLACEHOLDER VALUES — replace with the real
+   * rating, review count and the profile's reviews link before going live (or set to null to hide).
+   */
+  googleReviews: { rating: 4.9, count: 128, url: "https://www.google.com/maps" } as { rating: number; count: number; url: string } | null,
 } as const;
 
 export const absoluteUrl = (path = "/") => `${SITE.url}${path.startsWith("/") ? path : `/${path}`}`;

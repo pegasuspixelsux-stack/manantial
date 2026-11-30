@@ -1,14 +1,15 @@
 "use client";
 
 import { motion } from "motion/react";
-import { CalendarDays, House, Map, UserRound, type LucideIcon } from "lucide-react";
+import { Droplets, House, Map, UserRound, type LucideIcon } from "lucide-react";
 
-export type Tab = "home" | "locations" | "appointments" | "profile";
+/** "products" is a link to /productos; the others are homepage panels. */
+export type Tab = "home" | "products" | "zones" | "profile";
 
 export const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "home", label: "Inicio", icon: House },
-  { id: "locations", label: "Ubicaciones", icon: Map },
-  { id: "appointments", label: "Visitas", icon: CalendarDays },
+  { id: "products", label: "Productos", icon: Droplets },
+  { id: "zones", label: "Zonas", icon: Map },
   { id: "profile", label: "Perfil", icon: UserRound },
 ];
 

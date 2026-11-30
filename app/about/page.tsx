@@ -2,9 +2,9 @@ import { AboutPage } from "@/components/luxora/AboutPage";
 import { breadcrumbLd, jsonLd, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Sobre LUXORA: autos inspeccionados en Uruguay y Argentina",
+  title: "Sobre Manantial: agua mineral natural para tu negocio",
   description:
-    "Conocé LUXORA: showrooms en Uruguay y Argentina, inspección de 150 puntos, historial verificado y autos de concesionarios y de particulares en venta.",
+    "Conocé Manantial: agua mineral natural de manantial para restaurantes, hoteles y comercios, con entregas programadas en Montevideo, Maldonado y Rocha.",
   path: "/about",
 });
 

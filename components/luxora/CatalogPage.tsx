@@ -8,7 +8,8 @@ import { DEFAULT_LOCATION } from "@/lib/locations";
 import { useInventory } from "@/lib/useInventory";
 import { AdvancedSearch, DEFAULT_ADVANCED, type AdvancedQuery } from "./AdvancedSearch";
 import { CategoryChips } from "./CategoryChips";
-import { ALL_CARS, inCategory, matchesQuery, mixByCategory, type CategoryFilter, type Location } from "./data";
+import { totalLiters } from "@/lib/inventory";
+import { ALL_CARS, CATEGORIES, inCategory, matchesPack, matchesQuery, mixByCategory, type CategoryFilter, type Location } from "./data";
 import { FloatingBottomNav, PENDING_TAB_KEY } from "./FloatingBottomNav";
 import { LocationSheet, NOTIFICATIONS, NotificationsSheet } from "./HeaderSheets";
 import { InfoSections } from "./InfoSections";
@@ -27,8 +28,6 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
   const [unread, setUnread] = useState(NOTIFICATIONS.length);
 
   const listed = useMemo(() => mixByCategory(vehicles.filter(isListed)), [vehicles]);
-  const makes = useMemo(() => [...new Set(listed.map((v) => v.make))].sort((a, b) => a.localeCompare(b, "es")), [listed]);
-  const years = useMemo(() => [...new Set(listed.map((v) => v.year))].sort((a, b) => b - a), [listed]);
   const locations = useMemo(() => [...new Set(listed.map((v) => v.location))].sort(), [listed]);
 
   const shown = useMemo(() => {
@@ -37,11 +36,12 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
       (v) =>
         inCategory(v, category) &&
         matchesQuery(v, s.query) &&
-        (!s.make || v.make === s.make) &&
+        (!s.waterType || v.waterType === s.waterType) &&
+        matchesPack(v, s.pack) &&
         (s.maxPrice === null || v.price <= s.maxPrice) &&
-        (s.minYear === null || v.year >= s.minYear) &&
-        (!s.location || v.location === s.location) &&
-        (!s.verifiedOnly || v.verified),
+        // Prices and stock are per market: default to the location picked in the header.
+        v.location === (s.location || location) &&
+        (!s.featuredOnly || v.featured),
     );
     switch (s.sort) {
       case "newest":
@@ -50,13 +50,17 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
         return out.sort((a, b) => a.price - b.price);
       case "price-desc":
         return out.sort((a, b) => b.price - a.price);
-      case "year-desc":
-        return out.sort((a, b) => b.year - a.year);
-      case "km-asc":
-        return out.sort((a, b) => a.mileage - b.mileage);
+      case "liter-asc":
+        return out.sort((a, b) => a.price / totalLiters(a) - b.price / totalLiters(b));
+      case "volume-asc":
+        return out.sort((a, b) => a.volumeMl - b.volumeMl || a.packSize - b.packSize);
+      case "volume-desc":
+        return out.sort((a, b) => b.volumeMl - a.volumeMl || b.packSize - a.packSize);
       default:
-        // Relevance: cars at the chosen location first, like the homepage.
-        return out.sort((a, b) => Number(b.location === location) - Number(a.location === location));
+        // Relevance: presentation order (600 ml → 20 L), featured first within each.
+        return out.sort(
+          (a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || Number(b.featured) - Number(a.featured),
+        );
     }
   }, [listed, category, search, location]);
 
@@ -80,9 +84,10 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
             <div className="mt-1 sm:mt-4">
               <Breadcrumb items={[{ name: "Inicio", href: "/" }, { name: "Catálogo" }]} />
               <p className="mt-1 text-[12px] font-semibold tracking-[0.16em] text-muted uppercase sm:text-[13px]">Catálogo</p>
-              <h1 className="t-h1-page mt-1 max-w-[22ch]">Autos de lujo a la venta</h1>
+              <h1 className="t-h1-page mt-1 max-w-[22ch]">Agua mineral en todos los formatos</h1>
               <p className="t-lead mt-2 sm:mt-3">
-                {listed.length} autos inspeccionados y con historial verificado en nuestros showrooms de Uruguay y Argentina.
+                Botellas de 600 ml y 1 L, bidón de 6 L y bidón de 20 L para dispenser. Precios y stock de{" "}
+                {search.location || location}.
               </p>
             </div>
 
@@ -90,8 +95,6 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
               <AdvancedSearch
                 value={search}
                 onChange={setSearch}
-                makes={makes}
-                years={years}
                 locations={locations}
                 resultCount={shown.length}
               />
@@ -104,16 +107,16 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
             <section aria-labelledby="catalog-results" className="mt-1 sm:mt-4">
               <div className="mb-2 flex items-baseline justify-between sm:mb-4">
                 <h2 id="catalog-results" className="t-h2">
-                  {category === ALL_CARS ? "Todos los autos" : category}
+                  {category === ALL_CARS ? "Todos los productos" : `Presentación ${category}`}
                 </h2>
                 <p aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums sm:text-[14px]">
-                  {shown.length} {shown.length === 1 ? "auto" : "autos"}
+                  {shown.length} {shown.length === 1 ? "producto" : "productos"}
                 </p>
               </div>
               <VehicleGrid
                 cars={shown}
                 emptyState={{
-                  hint: "Ningún auto coincide con esta búsqueda.",
+                  hint: "Ningún producto coincide con esta búsqueda.",
                   actionLabel: "Borrar búsqueda y filtros",
                   onAction: () => {
                     setSearch(DEFAULT_ADVANCED);
@@ -130,8 +133,9 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
 
         {/* Same nav as the homepage; its tabs live on "/", so selecting one goes there. */}
         <FloatingBottomNav
-          value={null}
+          value="products"
           onChange={(t) => {
+            if (t === "products") return;
             if (t !== "home") sessionStorage.setItem(PENDING_TAB_KEY, t);
             router.push("/");
           }}

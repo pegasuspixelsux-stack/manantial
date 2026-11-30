@@ -10,7 +10,7 @@ const display = Sora({ subsets: ["latin"], variable: "--font-sora", display: "sw
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "Autos de lujo en venta en Uruguay y Argentina | LUXORA", template: "%s | LUXORA" },
+  title: { default: "Agua mineral para restaurantes, hoteles y comercios | Manantial", template: "%s | Manantial" },
   description: SITE.description,
   applicationName: SITE.name,
   openGraph: { type: "website", siteName: SITE.name, locale: SITE.locale, images: [{ url: SITE.ogImage }] },

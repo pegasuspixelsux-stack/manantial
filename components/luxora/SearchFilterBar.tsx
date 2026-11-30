@@ -32,7 +32,7 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
               onQueryChange("");
             }
           }}
-          placeholder="Buscá autos..."
+          placeholder="Buscá productos..."
           aria-label="Buscar autos por nombre, marca o ubicación"
           autoComplete="off"
           autoCorrect="off"

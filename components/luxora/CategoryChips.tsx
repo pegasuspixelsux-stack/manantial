@@ -22,7 +22,7 @@ export function CategoryChips({ value, onChange }: Props) {
     <motion.div
       layoutScroll
       role="group"
-      aria-label="Categorías de autos"
+      aria-label="Presentaciones"
       className="no-scrollbar -mx-2 flex gap-5 overflow-x-auto scroll-px-2 px-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
     >
       {CATEGORY_FILTERS.map((c) => {

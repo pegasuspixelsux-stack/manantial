@@ -2,9 +2,9 @@ import { ContactPage } from "@/components/luxora/ContactPage";
 import { breadcrumbLd, jsonLd, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Contacto y showrooms en Uruguay y Argentina | LUXORA",
+  title: "Contacto y pedidos mayoristas | Manantial",
   description:
-    "Contactá a LUXORA: showrooms en Montevideo y Buenos Aires, consultas por WhatsApp y teléfono, y visitas agendadas para ver y probar autos de lujo.",
+    "Contactá a Manantial para pedidos mayoristas de agua mineral: WhatsApp, teléfono y entregas programadas en Montevideo, Maldonado y Rocha.",
   path: "/contact",
 });
 

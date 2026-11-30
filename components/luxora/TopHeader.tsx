@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, ChevronDown, MapPin } from "lucide-react";
 import { BurgerMenu } from "./MenuDrawer";
 import type { Location } from "./data";
+import { HERO_TOP } from "./HeroBanner";
 
 type Props = {
   location: Location;
@@ -17,15 +18,14 @@ type Props = {
 };
 
 /**
- * Phone:   [burger]      Tu próximo auto      [pin][bell]   (title centred on screen, header sticky)
- * Tablet+: Tu próximo auto              [📍 Uruguay ⌄][bell][burger]
+ * Phone:   [burger]      Manantial      [pin][bell]   (title centred on screen, header sticky)
+ * Tablet+: Manantial              [📍 Uruguay ⌄][bell][burger]
  * Phone with `onHero`: transparent with light text over the hero, white frosted once scrolled.
  * Desktop (lg+): sticky; with `onHero` the band is the hero color and turns translucent + blurred on scroll.
  */
-/** Hero photo sky under the phone top scrim (#6B8FBE at 55% black) — the status-bar tint over the hero. */
-const HERO_TOP_COLOR = "#304056";
-/** Top of the desktop hero band gradient. */
-const HERO_BAND_COLOR = "#6A8DBD";
+/** Top of the hero gradient — the status-bar / header tint over the hero (phone and desktop). */
+const HERO_TOP_COLOR = HERO_TOP;
+const HERO_BAND_COLOR = HERO_TOP;
 
 export function TopHeader({ location, unreadCount, onLocationClick, onNotificationsClick, titleIsH1 = true, onHero = false }: Props) {
   const Title = titleIsH1 ? "h1" : "p";
@@ -41,7 +41,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
   // On the hero it is fully transparent at the top (the hero runs underneath) and frosts on scroll.
   const band = onHero
     ? scrolled
-      ? "lg:before:bg-[#6A8DBD]/70 lg:before:backdrop-blur-xl lg:before:backdrop-saturate-150 lg:before:shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)]"
+      ? "lg:before:bg-[#0A4C86]/75 lg:before:backdrop-blur-xl lg:before:backdrop-saturate-150 lg:before:shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)]"
       : "lg:before:bg-transparent"
     : scrolled
       ? "lg:before:bg-white/80 lg:before:backdrop-blur-xl lg:before:backdrop-saturate-150 lg:before:shadow-[0_1px_0_rgba(0,0,0,0.06)]"
@@ -52,7 +52,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
   const phoneBar = phoneClear
     ? // Fades from the hero's top tone to clear: invisible over the photo, but gives browsers that
       // sample the sticky header (iOS Safari) the right color for the status-bar area.
-      "max-sm:bg-[linear-gradient(to_bottom,#304056,rgba(48,64,86,0))]"
+      "max-sm:bg-[linear-gradient(to_bottom,#0A4C86,rgba(10,76,134,0))]"
     : "max-sm:bg-white/90 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150";
   // Immersive browser chrome: tint the status/tab bar to match what sits under it.
   // Phone: the hero's scrimmed sky while the header is clear, white once it frosts.
@@ -84,7 +84,8 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
       </div>
 
       <Title className={`truncate font-display text-[18px] leading-[1.15] font-semibold tracking-[-0.03em] whitespace-nowrap text-ink max-sm:pointer-events-none max-sm:absolute max-sm:top-[max(8px,env(safe-area-inset-top))] max-sm:left-1/2 max-sm:flex max-sm:h-11 max-sm:-translate-x-1/2 max-sm:items-center min-[375px]:text-[20px] min-[430px]:text-[22px] sm:min-w-0 sm:text-[30px] xl:text-[34px] ${onHero ? "lg:text-white" : ""} ${phoneClear ? "max-sm:text-white max-sm:[text-shadow:0_1px_8px_rgba(0,0,0,0.25)]" : ""}`}>
-        Tu próximo auto
+        Manantial
+        <span className="sr-only"> · Agua mineral</span>
       </Title>
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">

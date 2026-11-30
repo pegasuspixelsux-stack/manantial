@@ -2,9 +2,9 @@
 
 import { MotionConfig } from "motion/react";
 import { HeroBanner } from "./HeroBanner";
-import { FeaturedGrid } from "./FeaturedGrid";
 import { SiteFooter } from "./SiteFooter";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MapPin, MessageCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CategoryChips } from "./CategoryChips";
 import {
@@ -26,7 +26,6 @@ import { FloatingBottomNav, PENDING_TAB_KEY, TABS, type Tab } from "./FloatingBo
 import { LocationSheet, NOTIFICATIONS, NotificationsSheet } from "./HeaderSheets";
 import { SearchFilterBar } from "./SearchFilterBar";
 import { TopHeader } from "./TopHeader";
-import { MyVisits } from "./MyVisits";
 import { AccountCard } from "./AccountCard";
 import { SITE_LINKS } from "./MenuDrawer";
 import Link from "next/link";
@@ -52,7 +51,10 @@ type OpenSheet = "filters" | "location" | "notifications" | null;
 
 
 export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } = {}) {
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("home");
+  /** "Productos" opens the catalog page; the other tabs switch panels here. */
+  const selectTab = (t: Tab) => (t === "products" ? router.push("/productos") : setTab(t));
   const [category, setCategory] = useState<CategoryFilter>(ALL_CARS);
   const [expandedFor, setExpandedFor] = useState<CategoryFilter | null>(null);
   const [query, setQuery] = useState("");
@@ -60,8 +62,10 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
   const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
   const [sheet, setSheet] = useState<OpenSheet>(null);
   const { vehicles } = useInventory(initialVehicles);
-  // Sold cars stay in the dashboard but are not listed on the storefront.
+  // Out-of-stock products stay in the dashboard but are not listed on the storefront.
   const forSale = useMemo(() => mixByCategory(vehicles.filter(isListed)), [vehicles]);
+  // Each product is stocked per market: show the chosen location's listings only.
+  const inMarket = useMemo(() => forSale.filter((c) => c.location === location), [forSale, location]);
   const [unread, setUnread] = useState(NOTIFICATIONS.length);
   // Phone results layout (1 or 2 columns), remembered across visits.
   const columns = useSyncExternalStore(subscribeColumns, readColumns, () => 2 as const);
@@ -95,17 +99,13 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
 
   const countFor = useCallback(
     (f: Filters, cat: CategoryFilter = category) =>
-      forSale.filter((c) => inCategory(c, cat) && matchesQuery(c, query) && matchesFilters(c, f)).length,
-    [category, query, forSale],
+      inMarket.filter((c) => inCategory(c, cat) && matchesQuery(c, query) && matchesFilters(c, f)).length,
+    [category, query, inMarket],
   );
 
-  // Cars in the chosen area surface first ("Nearby"), otherwise source order.
   const visible = useMemo(
-    () =>
-      forSale
-        .filter((c) => inCategory(c, category) && matchesQuery(c, query) && matchesFilters(c, filters))
-        .sort((a, b) => Number(b.location === location) - Number(a.location === location)),
-    [forSale, category, query, filters, location],
+    () => inMarket.filter((c) => inCategory(c, category) && matchesQuery(c, query) && matchesFilters(c, filters)),
+    [inMarket, category, query, filters],
   );
 
   const filterCount = activeFilterCount(filters);
@@ -152,8 +152,8 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
 
               {tab === "home" ? (
                 <>
-                  {/* Desktop: full-width hero; text top-left, boxed 3×3 "Destacados" on the right */}
-                  <HeroBanner location={location} onBrowse={scrollToResults} aside={<FeaturedGrid cars={forSale} />} />
+                  {/* Full-width hero: headline + 3-size bottle showcase */}
+                  <HeroBanner location={location} onBrowse={scrollToResults} />
 
                   {/*
                     Phone: wrapper is display:contents so the search bar's sticky containing block is <main>,
@@ -180,10 +180,10 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                   <section id="catalog" aria-labelledby="results-title" className="mt-1 scroll-mt-2 sm:mt-6 sm:scroll-mt-4 lg:scroll-mt-24">
                     <div className="mb-2 flex items-baseline justify-between sm:mb-4">
                       <h2 id="results-title" className="t-h2">
-                        {category === ALL_CARS ? "Selección exclusiva" : `Selección exclusiva · ${category}`}
+                        {category === ALL_CARS ? "Productos" : `Presentación ${category}`}
                       </h2>
                       <p aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums sm:text-[14px]">
-                        {visible.length} {visible.length === 1 ? "auto" : "autos"}
+                        {visible.length} {visible.length === 1 ? "producto" : "productos"}
                       </p>
                     </div>
                     <VehicleGrid cars={shown} emptyState={emptyState} columns={columns} />
@@ -194,7 +194,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                           onClick={() => setExpandedFor(category)}
                           className="press h-11 rounded-full bg-surface px-5 text-[14px] font-semibold text-ink tabular-nums"
                         >
-                          Ver los {visible.length} autos
+                          Ver los {visible.length} productos
                         </button>
                       </div>
                     )}
@@ -203,33 +203,21 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                   <InfoSections />
                 </>
               ) : (
-                tab === "appointments" ? (
-                  <MyVisits onBrowse={() => setTab("home")} />
-                ) : tab === "profile" ? (
-                  <ProfileTab />
-                ) : (
-                  <TabPlaceholder tab={tab} onBack={() => setTab("home")} />
-                )
+                tab === "profile" ? <ProfileTab /> : <ZonesTab />
               )}
 
               <SiteFooter
                 category={category}
-                location={location}
                 onCategory={(c) => {
                   setTab("home");
                   setCategory(c);
-                  scrollToResults();
-                }}
-                onLocation={(l) => {
-                  setLocation(l);
-                  setTab("home");
                   scrollToResults();
                 }}
               />
             </main>
           </div>
 
-          <FloatingBottomNav value={tab} onChange={setTab} glass={tab === "home"} />
+          <FloatingBottomNav value={tab} onChange={selectTab} glass={tab === "home"} />
 
           <FilterSheet
             open={sheet === "filters"}
@@ -287,26 +275,38 @@ function ProfileTab() {
   );
 }
 
-function TabPlaceholder({ tab, onBack }: { tab: Exclude<Tab, "home" | "appointments" | "profile">; onBack: () => void }) {
-  const { label, icon: Icon } = TABS.find((t) => t.id === tab)!;
+/** Delivery zones along the coast. */
+const ZONES = [
+  { name: "Montevideo", detail: "Toda la ciudad y Ciudad de la Costa. Entregas de lunes a sábado." },
+  { name: "Maldonado", detail: "Maldonado, Punta del Este, La Barra y José Ignacio. Refuerzo en temporada." },
+  { name: "Rocha", detail: "La Paloma, La Pedrera, Punta del Diablo y Rocha capital." },
+];
+
+function ZonesTab() {
   return (
-    <section aria-labelledby="tab-title" className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-surface text-ink">
-        <Icon size={24} strokeWidth={2} aria-hidden />
-      </span>
-      <h1 id="tab-title" className="t-h1-page mt-4">
-        {label}
-      </h1>
-      <p className="mt-1 max-w-[260px] text-[14.5px] leading-snug text-muted">
-        Esta sección está en camino. Mientras tanto, explorá los autos en Inicio.
+    <section aria-labelledby="zones-title" className="mt-2 sm:mt-8">
+      <h1 id="zones-title" className="t-h1-page">Zonas de entrega</h1>
+      <p className="mt-1 max-w-[520px] text-[14.5px] text-muted">
+        Entregas programadas para restaurantes, hoteles y comercios en la costa.
       </p>
-      <button
-        type="button"
-        onClick={onBack}
-        className="press mt-5 h-11 rounded-full bg-ink px-5 text-[14px] font-semibold text-white"
+      <ul className="mt-4 grid max-w-[760px] gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-3">
+        {ZONES.map((z) => (
+          <li key={z.name} className="rounded-[18px] border border-black/[0.06] bg-white p-4">
+            <p className="flex items-center gap-1.5 text-[16px] font-semibold">
+              <MapPin size={16} strokeWidth={2.25} aria-hidden className="text-accent" />
+              {z.name}
+            </p>
+            <p className="mt-1 text-[13.5px] leading-snug text-muted">{z.detail}</p>
+          </li>
+        ))}
+      </ul>
+      <Link
+        href="/contact"
+        className="press mt-5 inline-flex h-11 items-center gap-1.5 rounded-full bg-ink px-5 text-[14px] font-semibold text-white"
       >
-        Volver al inicio
-      </button>
+        <MessageCircle size={16} strokeWidth={2.25} aria-hidden />
+        Consultar por tu zona
+      </Link>
     </section>
   );
 }

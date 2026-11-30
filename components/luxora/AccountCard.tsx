@@ -22,20 +22,25 @@ export function AccountCard({ compact = false }: { compact?: boolean }) {
 
   if (!user) {
     return (
-      <div className={`flex items-center gap-3 ${compact ? "" : "rounded-[18px] border border-black/[0.06] bg-white p-4"}`}>
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-muted">
-          <UserRound size={20} aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-semibold text-ink">¿Sos concesionario?</p>
-          <p className="text-[13px] leading-snug text-muted">Ingresá para gestionar autos y consultas.</p>
+      <div>
+        <div className={`flex items-center gap-3 ${compact ? "" : "rounded-[18px] border border-black/[0.06] bg-white p-4"}`}>
+          <div className="min-w-0 flex-1">
+            <p className="text-[14.5px] font-semibold text-ink">¿Tenés un negocio?</p>
+            <p className="text-[13px] leading-snug text-muted">Ingresá a tu cuenta mayorista para hacer pedidos.</p>
+          </div>
+          <Link
+            href="/login"
+            className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink pr-4 pl-3.5 text-[14px] font-semibold text-white"
+          >
+            <LogIn size={16} aria-hidden /> Ingresar
+          </Link>
         </div>
-        <Link
-          href="/login"
-          className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink pr-4 pl-3.5 text-[14px] font-semibold text-white"
-        >
-          <LogIn size={16} aria-hidden /> Ingresar
-        </Link>
+        <p className="mt-2 px-1 text-[13.5px] text-muted">
+          ¿Cuenta nueva?{" "}
+          <Link href="/contact#consulta" className="inline-flex min-h-8 items-center font-semibold text-accent underline-offset-4 hover:underline">
+            Registrá tu negocio
+          </Link>
+        </p>
       </div>
     );
   }

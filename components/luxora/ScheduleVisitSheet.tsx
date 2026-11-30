@@ -8,13 +8,13 @@ import { formatPrice, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { createLead, formatAppointment, TIME_SLOTS, type TimeSlot } from "@/lib/leads";
 import { Sheet } from "./Sheet";
 
-/** "similar" = the car is sold; the buyer books a visit to see a similar model. */
+/** visit = order with delivery slot; inquiry = question / bulk quote; similar = out of stock, notify me. */
 export type VisitMode = "visit" | "inquiry" | "similar";
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 export function ScheduleVisitSheet({ car, mode, onClose }: { car: Vehicle; mode: VisitMode | null; onClose: () => void }) {
   return (
-    <Sheet open={mode !== null} onClose={onClose} title={mode === "inquiry" ? "Consultar por este auto" : mode === "similar" ? "Agendar visita por un modelo similar" : "Agendar una visita"}>
+    <Sheet open={mode !== null} onClose={onClose} title={mode === "inquiry" ? "Consultar precio por cantidad" : mode === "similar" ? "Avisarme cuando haya stock" : "Pedir con entrega a domicilio"}>
       {mode && <VisitForm key={mode} car={car} mode={mode} onDone={onClose} />}
     </Sheet>
   );
@@ -43,8 +43,8 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
   const [state, setState] = useState<"form" | "sending" | "done">("form");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ phone: string; when: string | null } | null>(null);
-  // Both "visit" and "similar" collect a day + time slot.
-  const isVisit = mode !== "inquiry";
+  // Orders collect a delivery day + time slot.
+  const isVisit = mode === "visit";
   const isSimilar = mode === "similar";
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -58,7 +58,7 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
     if (name.length < 2) next.name = "Ingresá tu nombre completo.";
     if (phone.replace(/\D/g, "").length < 7) next.phone = "Ingresá un teléfono o WhatsApp.";
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Ingresá un email válido o dejalo vacío.";
-    if (isVisit && !date) next.date = "Elegí un día para tu visita.";
+    if (isVisit && !date) next.date = "Elegí un día de entrega.";
     if (isVisit && !slot) next.slot = "Elegí un horario.";
     setErrors(next);
     const first = (["name", "phone", "email"] as const).find((k) => next[k]);
@@ -85,8 +85,8 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
         appointmentDate,
         appointmentSlot: isVisit ? slot : null,
         vehicle: car,
-        // Keep the sold car linked for attribution, but label the request clearly for sales.
-        subject: isSimilar ? `Modelo similar a ${car.year} ${vehicleTitle(car)}` : undefined,
+        // Keep the product linked for attribution, but label the request clearly for sales.
+        subject: isSimilar ? `Aviso de stock: ${vehicleTitle(car)}` : undefined,
       });
       setSummary({ phone, when: appointmentDate ? formatAppointment(appointmentDate, slot) : null });
       setState("done");
@@ -120,10 +120,10 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
           >
             <Check size={30} strokeWidth={3} aria-hidden />
           </motion.span>
-          <h3 className="mt-4 text-[22px] font-bold tracking-[-0.02em]">{isVisit ? "Visita solicitada" : "Consulta enviada"}</h3>
+          <h3 className="mt-4 text-[22px] font-bold tracking-[-0.02em]">{isVisit ? "Pedido recibido" : isSimilar ? "Te vamos a avisar" : "Consulta enviada"}</h3>
           <p className="mt-1 max-w-[300px] text-[14.5px] leading-snug text-muted">
-            Nuestro equipo de ventas te va a contactar al <span className="font-semibold text-ink tabular-nums">{summary.phone}</span>
-            {isVisit ? " para confirmar tu visita." : " a la brevedad."}
+            Te vamos a escribir al <span className="font-semibold text-ink tabular-nums">{summary.phone}</span>
+            {isVisit ? " para confirmar la entrega y el pago." : isSimilar ? " apenas vuelva a haber stock." : " a la brevedad."}
           </p>
           <CarSummary car={car} when={summary.when} />
           <button type="button" onClick={onDone} className="press mt-6 h-12 w-full rounded-[14px] bg-ink text-[15.5px] font-semibold text-white">
@@ -140,7 +140,7 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
             const name = (e.target as HTMLInputElement).name as keyof Errors;
             if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
           }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} className="flex flex-col gap-5 pt-1">
-          <CarSummary car={car} note={isSimilar ? `Buscás algo similar a este auto (vendido)` : undefined} />
+          <CarSummary car={car} note={isSimilar ? "Sin stock por el momento" : undefined} />
 
           <div className="flex flex-col gap-4">
             <Field id={ids.name} label="Nombre completo" error={errors.name}>
@@ -157,8 +157,8 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
           {isVisit && (
             <>
               <fieldset>
-                <legend className="mb-2 text-[13.5px] font-semibold">Día preferido</legend>
-                <div role="radiogroup" aria-label="Día preferido" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+                <legend className="mb-2 text-[13.5px] font-semibold">Día de entrega</legend>
+                <div role="radiogroup" aria-label="Día de entrega" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
                   {days.map((d) => {
                     const closed = d.getDay() === 0;
                     const active = date?.getTime() === d.getTime();
@@ -169,7 +169,7 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
                         role="radio"
                         aria-checked={active}
                         disabled={closed}
-                        aria-label={`${d.toLocaleDateString("es-UY", { weekday: "long", month: "long", day: "numeric" })}${closed ? ", showroom cerrado" : ""}`}
+                        aria-label={`${d.toLocaleDateString("es-UY", { weekday: "long", month: "long", day: "numeric" })}${closed ? ", sin reparto" : ""}`}
                         onClick={() => {
                           setDate(d);
                           setErrors((e) => ({ ...e, date: undefined }));
@@ -187,11 +187,11 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
                     );
                   })}
                 </div>
-                <p className="mt-1.5 text-[12.5px] text-muted">{errors.date ? <span className="text-[#D70015]">{errors.date}</span> : "El showroom cierra los domingos."}</p>
+                <p className="mt-1.5 text-[12.5px] text-muted">{errors.date ? <span className="text-[#D70015]">{errors.date}</span> : "No hacemos reparto los domingos."}</p>
               </fieldset>
 
               <fieldset>
-                <legend className="mb-2 text-[13.5px] font-semibold">Horario</legend>
+                <legend className="mb-2 text-[13.5px] font-semibold">Franja horaria</legend>
                 <div role="radiogroup" aria-label="Horario" className="grid grid-cols-3 gap-2">
                   {TIME_SLOTS.map((t) => {
                     const active = slot === t.id;
@@ -219,12 +219,12 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
             </>
           )}
 
-          <Field id={ids.message} label={isVisit ? "Mensaje o auto como parte de pago" : "Tu consulta"} optional>
+          <Field id={ids.message} label={isVisit ? "Dirección y cantidad" : isSimilar ? "Mensaje" : "Tu consulta"} optional>
             <textarea
               id={ids.message}
               name="message"
               rows={3}
-              placeholder={isVisit ? "Quiero entregar mi Audi Q5 2019 como parte de pago…" : "¿Tienen financiación? ¿Tiene historial de service?"}
+              placeholder={isVisit ? "Av. Brasil 2450, apto 3 · Quiero 2 unidades…" : isSimilar ? "¿Cuándo vuelve a entrar?" : "Necesito 20 bidones por mes para la oficina…"}
               className="w-full resize-none rounded-[14px] bg-surface p-4 text-[16px] outline-none placeholder:text-muted focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)]"
             />
           </Field>
@@ -237,9 +237,9 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
             className="press flex h-[52px] items-center justify-center gap-2 rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:opacity-80"
           >
             {state === "sending" && <Loader2 size={18} className="animate-spin" aria-hidden />}
-            {state === "sending" ? "Enviando…" : isVisit ? "Solicitar visita" : "Enviar consulta"}
+            {state === "sending" ? "Enviando…" : isVisit ? "Hacer pedido" : isSimilar ? "Avisarme" : "Enviar consulta"}
           </button>
-          <p className="-mt-2 text-center text-[12px] text-muted">No tenés que pagar nada. Solo usamos tus datos para contactarte por este auto.</p>
+          <p className="-mt-2 text-center text-[12px] text-muted">Pagás al recibir (efectivo, débito o transferencia). Solo usamos tus datos para este pedido.</p>
         </motion.form>
       )}
     </AnimatePresence>
@@ -250,17 +250,17 @@ function CarSummary({ car, when, note }: { car: Vehicle; when?: string | null; n
   const src = car.images[0] ?? "";
   return (
     <div className="mt-5 flex w-full items-center gap-3 rounded-[16px] border border-black/[0.06] p-2.5 text-left first:mt-0">
-      <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px] bg-surface">
+      <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px] bg-[#EAF4FB]">
         {src.startsWith("/") ? (
-          <Image src={src} alt="" fill sizes="64px" className="object-cover" />
+          <Image src={src} alt="" fill sizes="64px" className="object-contain" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" className="size-full object-cover" />
+          <img src={src} alt="" className="size-full object-contain" />
         )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14.5px] font-semibold">
-          {car.year} {vehicleTitle(car)}
+          {vehicleTitle(car)}
         </span>
         <span className="block text-[13px] text-muted tabular-nums">{when ?? note ?? formatPrice(car.price)}</span>
       </span>

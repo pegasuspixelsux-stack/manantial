@@ -17,15 +17,15 @@ export function ContactPage() {
     <PageShell
       breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Contacto" }]}
       eyebrow="Contacto"
-      title="Hablemos de tu próximo auto"
-      intro="Escribinos, llamá a tu showroom más cercano o agendá una visita desde la ficha de cualquier auto."
+      title="Hablemos de tu pedido"
+      intro="Pedidos mayoristas para restaurantes, hoteles y comercios. Escribinos por WhatsApp o dejanos tu consulta y te respondemos en el día."
     >
       <ContactContent />
     </PageShell>
   );
 }
 
-/** Quick actions, showrooms and inquiry form: shared by /contact and the phone section on home/catalog. */
+/** Quick actions, distribution points and inquiry form: shared by /contact and the phone section on home/catalog. */
 export function ContactContent() {
   const { locations } = useLocations();
 
@@ -37,7 +37,7 @@ export function ContactContent() {
           <div className="grid gap-2 sm:grid-cols-2 sm:gap-6">
             {WHATSAPP ? (
               <a
-                href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, quiero hacer una consulta sobre un auto.")}`}
+                href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, quiero hacer un pedido mayorista de agua Manantial.")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="press flex min-h-16 items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-4"
@@ -47,24 +47,24 @@ export function ContactContent() {
                 </span>
                 <span>
                   <span className="block text-[15.5px] font-semibold">WhatsApp</span>
-                  <span className="block text-[13px] text-muted">Respuesta en horario de showroom</span>
+                  <span className="block text-[13px] text-muted">Respuesta de lunes a sábado, 8 a 20 h</span>
                 </span>
               </a>
             ) : null}
-            <Link href="/cars" className="press flex min-h-16 items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-4">
+            <Link href="/productos" className="press flex min-h-16 items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-4">
               <span className="grid size-11 place-items-center rounded-[14px] bg-ink text-white">
                 <CalendarDays size={20} aria-hidden />
               </span>
               <span>
-                <span className="block text-[15.5px] font-semibold">Agendar una visita</span>
-                <span className="block text-[13px] text-muted">Elegí un auto y reservá día y horario</span>
+                <span className="block text-[15.5px] font-semibold">Ver productos</span>
+                <span className="block text-[13px] text-muted">Botellas de 600 ml y 1 L, bidones de 6 L y 20 L</span>
               </span>
             </Link>
           </div>
 
-          {/* Showrooms */}
+          {/* Distribution points */}
           <section id="showrooms" aria-labelledby="showrooms-title" className="scroll-mt-24">
-            <h2 id="showrooms-title" className="t-h2 mt-2 sm:mt-4">Showrooms</h2>
+            <h2 id="showrooms-title" className="t-h2 mt-2 sm:mt-4">Centros de distribución</h2>
             <ul className="mt-2 sm:mt-4 grid gap-2 sm:grid-cols-2 sm:gap-6">
               {locations.map((l) => (
                 <li key={l.id}>
@@ -186,7 +186,7 @@ function InquiryForm({ locations, locationRecords }: { locations: string[]; loca
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
             className="flex flex-col gap-4"
           >
-            <h2 className="t-h2">Envianos tu consulta</h2>
+            <h2 id="consulta" className="t-h2 scroll-mt-24">Envianos tu consulta</h2>
             <Field id={ids.name} label="Nombre completo" error={errors.name}>
               <input id={ids.name} name="name" autoComplete="name" className={`h-12 ${field(!!errors.name)}`} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${ids.name}-e` : undefined} />
             </Field>
@@ -196,7 +196,7 @@ function InquiryForm({ locations, locationRecords }: { locations: string[]; loca
             <Field id={ids.email} label="Email" optional error={errors.email}>
               <input id={ids.email} name="email" type="email" inputMode="email" autoComplete="email" className={`h-12 ${field(!!errors.email)}`} aria-invalid={!!errors.email} aria-describedby={errors.email ? `${ids.email}-e` : undefined} />
             </Field>
-            <Field id={ids.showroom} label="Showroom">
+            <Field id={ids.showroom} label="Zona">
               <select id={ids.showroom} name="showroom" className={`h-12 ${field(false)}`}>
                 {locations.map((l) => (
                   <option key={l}>{l}</option>
@@ -208,7 +208,7 @@ function InquiryForm({ locations, locationRecords }: { locations: string[]; loca
                 id={ids.message}
                 name="message"
                 rows={4}
-                placeholder="Busco un SUV hasta US$ 80.000 y quiero entregar mi auto…"
+                placeholder="Tengo un restaurante en Punta del Este y necesito 10 bidones de 20 L por semana…"
                 className={`resize-none p-4 ${field(!!errors.message)}`}
                 aria-invalid={!!errors.message}
                 aria-describedby={errors.message ? `${ids.message}-e` : undefined}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, ClipboardCheck, FileSearch, MapPin, Users } from "lucide-react";
+import { ArrowRight, Droplets, FlaskConical, MapPin, Recycle, Truck, Warehouse } from "lucide-react";
 import { useLocations } from "@/lib/locations";
 import { useInventory } from "@/lib/useInventory";
 import { isListed } from "@/lib/inventory";
@@ -12,29 +12,29 @@ export function AboutPage() {
     <PageShell
       breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Sobre nosotros" }]}
       eyebrow="Sobre nosotros"
-      title="Autos de lujo, comprados con confianza"
-      intro="LUXORA reúne autos de lujo, deportivos y SUVs a la venta en una red de showrooms en Uruguay y Argentina. Cada auto se inspecciona antes de publicarse, para que puedas elegir con tranquilidad."
+      title="Agua mineral natural, en la puerta de tu casa"
+      intro="Manantial envasa agua mineral natural en origen y la reparte en Uruguay y Argentina, desde la botella de 600 ml hasta el bidón de 20 L para tu dispenser."
     >
       <AboutContent />
     </PageShell>
   );
 }
 
-/** Figures, showrooms and process: shared by /about and the phone section on home/catalog. */
+/** Figures, distribution centres and process: shared by /about and the phone section on home/catalog. */
 export function AboutContent() {
   const { vehicles } = useInventory();
   const { locations } = useLocations();
   const forSale = vehicles.filter(isListed).length;
-  const verified = vehicles.filter((v) => isListed(v) && v.verified).length;
+  const formats = new Set(vehicles.filter(isListed).map((v) => v.category)).size;
 
   return (
     <>
       {/* Live figures from the catalog */}
       <dl className="grid grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
         {[
-          { label: "Autos a la venta", value: forSale },
-          { label: "Verificados", value: verified },
-          { label: "Showrooms", value: locations.length },
+          { label: "Productos en venta", value: forSale },
+          { label: "Formatos", value: formats },
+          { label: "Centros de distribución", value: locations.length },
         ].map(({ label, value }) => (
           <Panel key={label} className="p-4 sm:p-6">
             <dd className="text-[30px] leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-[40px]">{value}</dd>
@@ -47,10 +47,10 @@ export function AboutContent() {
         <h2 id="values-title" className="t-h2">Cómo trabajamos</h2>
         <ul className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:gap-8">
           {[
-            { icon: ClipboardCheck, title: "Inspección de 150 puntos", body: "Motor, transmisión, frenos, carrocería, interior y electrónica: revisamos cada auto antes de publicarlo." },
-            { icon: FileSearch, title: "Historial verificado", body: "Controlamos documentación, kilometraje y titularidad para que sepas exactamente qué estás comprando." },
-            { icon: Users, title: "Concesionarios y particulares", body: "Publicamos autos de concesionarios y de particulares; todos pasan por el mismo proceso de verificación." },
-            { icon: Building2, title: "Red de showrooms", body: "Podés ver, probar y cerrar la compra en persona en cualquiera de nuestros showrooms." },
+            { icon: Droplets, title: "Envasada en origen", body: "Agua mineral natural de manantial, embotellada en la fuente sin tratamientos que alteren su composición." },
+            { icon: FlaskConical, title: "Controles de calidad", body: "Analizamos cada lote en laboratorio: composición mineral, pureza microbiológica y sellado de cada envase." },
+            { icon: Recycle, title: "Envases responsables", body: "Botellas PET 100% reciclables y bidones de 20 L retornables que higienizamos y reutilizamos." },
+            { icon: Truck, title: "Reparto propio", body: "Entregamos de lunes a sábado con nuestra flota, en el día y la franja horaria que elijas." },
           ].map(({ icon: Icon, title, body }) => (
             <li key={title}>
               <Panel className="flex h-full gap-4 p-5 sm:p-6">
@@ -68,7 +68,7 @@ export function AboutContent() {
       </section>
 
       <section aria-labelledby="network-title" className="mt-4 sm:mt-12">
-        <h2 id="network-title" className="t-h2">Nuestros showrooms</h2>
+        <h2 id="network-title" className="t-h2">Centros de distribución</h2>
         <ul className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
           {locations.map((l) => {
             const count = vehicles.filter((v) => v.location === l.name && isListed(v)).length;
@@ -82,10 +82,10 @@ export function AboutContent() {
                     <h3 className="t-h3">{l.name}</h3>
                     <p className="text-[13.5px] text-muted tabular-nums">
                       {l.city ? `${l.city} · ` : ""}
-                      {count} {count === 1 ? "auto" : "autos"} a la venta
+                      {count} {count === 1 ? "producto" : "productos"} en stock
                     </p>
                   </div>
-                  <BadgeCheck size={20} fill="#007AFF" stroke="#fff" strokeWidth={2.25} aria-hidden />
+                  <Warehouse size={20} aria-hidden className="text-accent" />
                 </Panel>
               </li>
             );
@@ -94,7 +94,7 @@ export function AboutContent() {
       </section>
 
       <div className="mt-4 flex flex-col gap-2 sm:mt-12 sm:flex-row sm:gap-3">
-        <Link href="/cars" className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
+        <Link href="/productos" className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
           Ver el catálogo <ArrowRight size={16} aria-hidden />
         </Link>
         <Link href="/contact" className="press flex h-12 items-center justify-center rounded-full bg-surface px-6 text-[15px] font-semibold text-ink">

@@ -27,12 +27,12 @@ export const LEAD_STAGES: LeadStage[] = [
 ];
 
 export const STAGE_LABEL: Record<LeadStage, string> = {
-  new_lead: "Nueva consulta",
+  new_lead: "Nuevo pedido",
   contacted: "Contactado",
-  visit_scheduled: "Visita agendada",
-  visited: "Vino / Prueba de manejo",
-  negotiation: "Negociación",
-  closed_won: "Cerrado – Vendido",
+  visit_scheduled: "Entrega agendada",
+  visited: "En reparto",
+  negotiation: "Pago pendiente",
+  closed_won: "Cerrado – Entregado",
   closed_lost: "Cerrado – Perdido",
 };
 
@@ -48,11 +48,11 @@ export const STAGE_STEP: Record<LeadStage, number> = {
 
 /** The 6 pipeline columns (step 6 holds both closed outcomes). */
 export const PIPELINE_COLUMNS: { step: number; label: string; stages: LeadStage[]; color: string }[] = [
-  { step: 1, label: "Nueva consulta", stages: ["new_lead"], color: "#D98C0F" },
+  { step: 1, label: "Nuevo pedido", stages: ["new_lead"], color: "#D98C0F" },
   { step: 2, label: "Contactado", stages: ["contacted"], color: "#2563EB" },
-  { step: 3, label: "Visita agendada", stages: ["visit_scheduled"], color: "#7C3AED" },
-  { step: 4, label: "Vino al showroom", stages: ["visited"], color: "#0891B2" },
-  { step: 5, label: "Negociación", stages: ["negotiation"], color: "#070603" },
+  { step: 3, label: "Entrega agendada", stages: ["visit_scheduled"], color: "#7C3AED" },
+  { step: 4, label: "En reparto", stages: ["visited"], color: "#0891B2" },
+  { step: 5, label: "Pago pendiente", stages: ["negotiation"], color: "#070603" },
   { step: 6, label: "Cerrado", stages: ["closed_won", "closed_lost"], color: "#16A34A" },
 ];
 
@@ -66,9 +66,9 @@ export function nextStage(s: LeadStage): LeadStage | null {
 
 export type TimeSlot = "morning" | "afternoon" | "evening";
 export const TIME_SLOTS: { id: TimeSlot; label: string; range: string; hour: number }[] = [
-  { id: "morning", label: "Mañana", range: "10:00 – 12:00", hour: 10 },
-  { id: "afternoon", label: "Tarde", range: "14:00 – 16:00", hour: 14 },
-  { id: "evening", label: "Fin de tarde", range: "17:00 – 19:00", hour: 17 },
+  { id: "morning", label: "Mañana", range: "8:00 – 12:00", hour: 8 },
+  { id: "afternoon", label: "Tarde", range: "13:00 – 17:00", hour: 13 },
+  { id: "evening", label: "Noche", range: "17:00 – 20:00", hour: 17 },
 ];
 
 export type Lead = {
@@ -80,7 +80,7 @@ export type Lead = {
   vehicleTitle: string;
   vehiclePrice: number;
   vehicleImage: string;
-  /** Attribution: selling showroom + market */
+  /** Attribution: selling point + market */
   dealerId: string;
   dealerName: string;
   country: CountryName | "";
@@ -125,27 +125,27 @@ export const SAMPLE_LEADS: Lead[] = Array.from({ length: 62 }, (_, i) => {
   return {
     id: `lead-${String(i + 1).padStart(3, "0")}`,
     customerName: `${first} ${last}`,
-    // Uruguay (+598 9x xxx xxx) or Argentina (+54 9 11 xxxx-xxxx) mobile formats, matched to the car's showroom
+    // Uruguay (+598 9x xxx xxx) or Argentina (+54 9 11 xxxx-xxxx) mobile formats, matched to the product's market
     phone:
       v.location === "Argentina"
         ? `+54 9 11 ${String(4000 + ((i * 377) % 5999))}-${String(1000 + ((i * 7919) % 8999))}`
         : `+598 9${(i % 9) + 1} ${String(100 + ((i * 211) % 899))} ${String(100 + ((i * 7919) % 899))}`,
     email: i % 3 === 0 ? "" : `${first}.${last}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + "@example.com",
     vehicleId: v.id,
-    vehicleTitle: `${v.year} ${vehicleTitle(v)}`,
+    vehicleTitle: vehicleTitle(v),
     vehiclePrice: v.price,
     vehicleImage: v.images[0],
     dealerId: v.dealerId,
     dealerName: v.dealerName,
     country: v.country,
     // Spread of realistic entry pages so attribution reports have data in demo mode
-    landingPath: [`/cars/${v.id}`, makePath(v.country, v.make), countryPath(v.country), "/", `/cars/${v.id}`][i % 5],
-    sourcePath: `/cars/${v.id}`,
+    landingPath: [`/productos/${v.id}`, makePath(v.country, v.category), countryPath(v.country), "/", `/productos/${v.id}`][i % 5],
+    sourcePath: `/productos/${v.id}`,
     stage,
     appointmentDate,
     appointmentSlot: appointmentDate ? slot.id : null,
-    message: i % 4 === 0 ? "Me interesa entregar mi auto actual como parte de pago." : "",
-    notes: stage === "negotiation" ? "El cliente preguntó por opciones de financiación." : "",
+    message: i % 4 === 0 ? "¿Pueden entregar los sábados de mañana?" : "",
+    notes: stage === "negotiation" ? "El cliente pidió precio por cantidad para su oficina." : "",
     createdAt,
     updatedAt: createdAt,
   } satisfies Lead;
@@ -167,7 +167,7 @@ export type NewLeadInput = {
   dealer?: { id: string; name: string; country: CountryName } | null;
 };
 
-const DEMO_KEY = "luxora:demo-leads";
+const DEMO_KEY = "manantial:demo-leads";
 
 /** Saves a new lead to Firestore, or to this browser in demo mode. */
 export async function createLead(input: NewLeadInput): Promise<void> {
@@ -180,7 +180,7 @@ export async function createLead(input: NewLeadInput): Promise<void> {
     notes: "",
     vehicleId: input.vehicle?.id ?? "",
     // A subject overrides the title (e.g. "Modelo similar a 2025 Porsche 911 GT3") while keeping the vehicle link.
-    vehicleTitle: input.subject ?? (input.vehicle ? `${input.vehicle.year} ${vehicleTitle(input.vehicle)}` : "Consulta general"),
+    vehicleTitle: input.subject ?? (input.vehicle ? vehicleTitle(input.vehicle) : "Consulta general"),
     vehiclePrice: input.vehicle?.price ?? 0,
     vehicleImage: input.vehicle?.images[0] ?? "",
     dealerId: input.vehicle?.dealerId ?? input.dealer?.id ?? "",

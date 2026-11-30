@@ -1,61 +1,60 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { BadgeCheck, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import { useId, useState } from "react";
-import { formatPrice } from "./data";
+import { WATER_TYPES, formatPrice, type PackFilter, type WaterType } from "./data";
 
-export type SortKey = "relevance" | "newest" | "price-asc" | "price-desc" | "year-desc" | "km-asc";
+export type SortKey = "relevance" | "newest" | "price-asc" | "price-desc" | "liter-asc" | "volume-asc" | "volume-desc";
 
 export type AdvancedQuery = {
   query: string;
-  make: string; // "" = any
+  waterType: WaterType | ""; // "" = any
+  pack: PackFilter;
   maxPrice: number | null;
-  minYear: number | null;
-  location: string; // "" = any
-  verifiedOnly: boolean;
+  location: string; // "" = the location picked in the header
+  featuredOnly: boolean;
   sort: SortKey;
 };
 
 export const DEFAULT_ADVANCED: AdvancedQuery = {
   query: "",
-  make: "",
+  waterType: "",
+  pack: "any",
   maxPrice: null,
-  minYear: null,
   location: "",
-  verifiedOnly: false,
+  featuredOnly: false,
   sort: "relevance",
 };
 
 /** Number of refinements beyond the free-text query (drives the badge on the toggle). */
 export const advancedCount = (q: AdvancedQuery) =>
-  Number(!!q.make) + Number(q.maxPrice !== null) + Number(q.minYear !== null) + Number(!!q.location) + Number(q.verifiedOnly) + Number(q.sort !== "relevance");
+  Number(!!q.waterType) + Number(q.pack !== "any") + Number(q.maxPrice !== null) + Number(!!q.location) + Number(q.featuredOnly) + Number(q.sort !== "relevance");
 
-const PRICE_OPTIONS = [50000, 100000, 150000, 200000, 300000, 500000];
+const PRICE_OPTIONS = [50, 75, 100, 150, 200, 300];
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "relevance", label: "Relevancia" },
   { value: "newest", label: "Últimos ingresos" },
   { value: "price-asc", label: "Precio: menor a mayor" },
   { value: "price-desc", label: "Precio: mayor a menor" },
-  { value: "year-desc", label: "Año: más nuevo" },
-  { value: "km-asc", label: "Menor kilometraje" },
+  { value: "liter-asc", label: "Menor precio por litro" },
+  { value: "volume-asc", label: "Tamaño: menor a mayor" },
+  { value: "volume-desc", label: "Tamaño: mayor a menor" },
 ];
 
 type Props = {
   value: AdvancedQuery;
   onChange: (q: AdvancedQuery) => void;
-  makes: string[];
-  years: number[];
   locations: string[];
   resultCount: number;
 };
 
-/** Catalog search: free-text field always visible; brand/price/year/location/sort fold away. */
-export function AdvancedSearch({ value, onChange, makes, years, locations, resultCount }: Props) {
+/** Catalog search: free-text field always visible; water type/pack/price/location/sort fold away. */
+export function AdvancedSearch({ value, onChange, locations, resultCount }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const ids = { make: useId(), price: useId(), year: useId(), loc: useId(), sort: useId() };
+  const ids = { water: useId(), pack: useId(), price: useId(), loc: useId(), sort: useId() };
   const set = <K extends keyof AdvancedQuery>(k: K, v: AdvancedQuery[K]) => onChange({ ...value, [k]: v });
   const count = advancedCount(value);
 
@@ -72,8 +71,8 @@ export function AdvancedSearch({ value, onChange, makes, years, locations, resul
             type="search"
             value={value.query}
             onChange={(e) => set("query", e.target.value)}
-            placeholder="Buscá autos…"
-            aria-label="Buscar autos por marca, modelo, año o ubicación"
+            placeholder="Buscá agua, packs, bidones…"
+            aria-label="Buscar productos por nombre, tamaño, tipo de agua o SKU"
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"
@@ -130,14 +129,21 @@ export function AdvancedSearch({ value, onChange, makes, years, locations, resul
       >
         <div className="min-h-0 overflow-hidden">
           <div className="grid grid-cols-2 gap-x-2 gap-y-3 px-1 pt-4 pb-1 sm:grid-cols-3 sm:gap-x-3 lg:grid-cols-5">
-            <Field id={ids.make} label="Marca" className={label}>
-              <select id={ids.make} value={value.make} onChange={(e) => set("make", e.target.value)} className={select}>
+            <Field id={ids.water} label="Tipo de agua" className={label}>
+              <select id={ids.water} value={value.waterType} onChange={(e) => set("waterType", e.target.value as WaterType | "")} className={select}>
                 <option value="">Todas</option>
-                {makes.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
+                {WATER_TYPES.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
                   </option>
                 ))}
+              </select>
+            </Field>
+            <Field id={ids.pack} label="Cantidad" className={label}>
+              <select id={ids.pack} value={value.pack} onChange={(e) => set("pack", e.target.value as PackFilter)} className={select}>
+                <option value="any">Unidad y packs</option>
+                <option value="single">Solo unidad</option>
+                <option value="pack">Solo packs</option>
               </select>
             </Field>
             <Field id={ids.price} label="Precio máximo" className={label}>
@@ -155,24 +161,9 @@ export function AdvancedSearch({ value, onChange, makes, years, locations, resul
                 ))}
               </select>
             </Field>
-            <Field id={ids.year} label="Año desde" className={label}>
-              <select
-                id={ids.year}
-                value={value.minYear ?? ""}
-                onChange={(e) => set("minYear", e.target.value ? Number(e.target.value) : null)}
-                className={select}
-              >
-                <option value="">Cualquiera</option>
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </Field>
             <Field id={ids.loc} label="Ubicación" className={label}>
               <select id={ids.loc} value={value.location} onChange={(e) => set("location", e.target.value)} className={select}>
-                <option value="">Todas</option>
+                <option value="">La elegida arriba</option>
                 {locations.map((l) => (
                   <option key={l} value={l}>
                     {l}
@@ -194,16 +185,16 @@ export function AdvancedSearch({ value, onChange, makes, years, locations, resul
               <label className="press flex h-11 cursor-pointer items-center gap-2 rounded-full bg-white pr-4 pl-3 text-[14px] font-semibold text-ink">
                 <input
                   type="checkbox"
-                  checked={value.verifiedOnly}
-                  onChange={(e) => set("verifiedOnly", e.target.checked)}
+                  checked={value.featuredOnly}
+                  onChange={(e) => set("featuredOnly", e.target.checked)}
                   className="size-[18px] accent-accent"
                 />
-                <BadgeCheck size={17} aria-hidden className="text-accent" />
-                Solo verificados
+                <Star size={16} aria-hidden fill="#F5A524" className="text-[#F5A524]" />
+                Solo destacados
               </label>
               <div className="flex items-center gap-3">
                 <p aria-live="polite" className="text-[14px] font-medium text-muted tabular-nums">
-                  {resultCount} {resultCount === 1 ? "auto" : "autos"}
+                  {resultCount} {resultCount === 1 ? "producto" : "productos"}
                 </p>
                 {(count > 0 || value.query) && (
                   <button

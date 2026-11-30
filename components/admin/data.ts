@@ -130,7 +130,7 @@ export function computeMetrics(vehicles: Vehicle[], leads: Lead[], now: Date) {
 }
 
 // ── Formatting ──────────────────────────────────────────────────────────────
-const money = new Intl.NumberFormat("es-UY", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat("es-UY", { style: "currency", currency: "UYU", maximumFractionDigits: 0 });
 export const formatMoney = (n: number) => money.format(n);
 export const formatCount = (n: number) => n.toLocaleString("es-UY");
 export const formatPct = (n: number) => `${n.toLocaleString("es-UY", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;

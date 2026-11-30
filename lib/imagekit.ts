@@ -18,7 +18,7 @@ export type ImageTransform = {
 /**
  * Build a delivery URL with transformations (`tr=w-…,h-…,f-auto,q-auto,fo-…`).
  * - ImageKit URLs get the transformation appended.
- * - Relative paths (e.g. "/cars/x.jpg") are served through ImageKit when an
+ * - Relative paths (e.g. "/products/x.webp") are served through ImageKit when an
  *   endpoint is configured with this site as its web-folder origin
  *   (NEXT_PUBLIC_IMAGEKIT_PROXY_LOCAL=true); otherwise they are returned as-is.
  */

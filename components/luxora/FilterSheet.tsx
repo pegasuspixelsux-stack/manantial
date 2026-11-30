@@ -1,10 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
-import { BadgeCheck } from "lucide-react";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
-import { DEFAULT_FILTERS, PRICE_MAX, PRICE_MIN, PRICE_STEP, formatPrice, type Filters } from "./data";
+import { DEFAULT_FILTERS, PRICE_MAX, PRICE_MIN, PRICE_STEP, WATER_TYPES, formatPrice, type Filters, type PackFilter, type WaterType } from "./data";
 
 type Props = {
   open: boolean;
@@ -15,10 +14,15 @@ type Props = {
   countFor: (f: Filters) => number;
 };
 
-const YEAR_OPTIONS: { label: string; value: number | null }[] = [
-  { label: "Todos", value: null },
-  { label: "2024+", value: 2024 },
-  { label: "2025", value: 2025 },
+const WATER_OPTIONS: { label: string; value: WaterType | null }[] = [
+  { label: "Todas", value: null },
+  ...WATER_TYPES.map((w) => ({ label: w, value: w })),
+];
+
+const PACK_OPTIONS: { label: string; value: PackFilter }[] = [
+  { label: "Todos", value: "any" },
+  { label: "Unidad", value: "single" },
+  { label: "Packs", value: "pack" },
 ];
 
 export function FilterSheet({ open, onClose, value, onApply, countFor }: Props) {
@@ -55,7 +59,7 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
           step={PRICE_STEP}
           value={sliderValue}
           aria-labelledby="price-label"
-          aria-valuetext={draft.maxPrice === null ? "Cualquier precio" : `Hasta ${draft.maxPrice} dólares`}
+          aria-valuetext={draft.maxPrice === null ? "Cualquier precio" : `Hasta ${draft.maxPrice} pesos uruguayos`}
           onChange={(e) => {
             const n = Number(e.target.value);
             setDraft((d) => ({ ...d, maxPrice: n >= PRICE_MAX ? null : n }));
@@ -68,66 +72,21 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
         </div>
       </section>
 
-      {/* Año del modelo — segmented control */}
-      <section aria-labelledby="year-label">
-        <h3 id="year-label" className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-          Año del modelo
-        </h3>
-        <div role="radiogroup" aria-labelledby="year-label" className="mt-3 grid grid-cols-3 rounded-[14px] bg-surface p-1">
-          {YEAR_OPTIONS.map((opt) => {
-            const active = draft.minYear === opt.value;
-            return (
-              <button
-                key={opt.label}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setDraft((d) => ({ ...d, minYear: opt.value }))}
-                className="relative h-11 rounded-[10px] text-[14px] font-semibold tabular-nums text-ink"
-              >
-                {active && (
-                  <motion.span
-                    layoutId="year-segment"
-                    aria-hidden
-                    className="absolute inset-0 rounded-[10px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)]"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                  />
-                )}
-                <span className="relative">{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <Segmented
+        id="water"
+        title="Tipo de agua"
+        options={WATER_OPTIONS}
+        value={draft.waterType}
+        onChange={(waterType) => setDraft((d) => ({ ...d, waterType }))}
+      />
 
-      {/* Verified only — the whole row is the switch for a generous target */}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={draft.verifiedOnly}
-        onClick={() => setDraft((d) => ({ ...d, verifiedOnly: !d.verifiedOnly }))}
-        className="-mx-2 flex min-h-14 items-center gap-3 rounded-[14px] px-2 text-left"
-      >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/10">
-          <BadgeCheck size={20} fill="#007AFF" stroke="#fff" strokeWidth={2.25} aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold tracking-[-0.01em] text-ink">Solo verificados</span>
-          <span className="block text-[13px] text-muted">Autos inspeccionados y con historial verificado</span>
-        </span>
-        <span
-          aria-hidden
-          className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 ${
-            draft.verifiedOnly ? "bg-[#34C759]" : "bg-[#E5E5EA]"
-          }`}
-        >
-          <span
-            className={`absolute top-[2px] left-[2px] size-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15),0_1px_1px_rgba(0,0,0,0.16)] transition-transform duration-200 ease-out-strong ${
-              draft.verifiedOnly ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </span>
-      </button>
+      <Segmented
+        id="pack"
+        title="Cantidad"
+        options={PACK_OPTIONS}
+        value={draft.pack}
+        onChange={(pack) => setDraft((d) => ({ ...d, pack }))}
+      />
 
       <div className="flex gap-2.5 pt-1">
         <button
@@ -143,9 +102,62 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
           disabled={count === 0}
           className="press h-12 flex-1 rounded-[14px] bg-ink text-[15px] font-semibold text-white tabular-nums disabled:bg-[#C7C7CC]"
         >
-          {count === 0 ? "Ningún auto coincide" : `Ver ${count} ${count === 1 ? "auto" : "autos"}`}
+          {count === 0 ? "Ningún producto coincide" : `Ver ${count} ${count === 1 ? "producto" : "productos"}`}
         </button>
       </div>
     </div>
+  );
+}
+
+/** Segmented control (radiogroup) with a sliding highlight. */
+function Segmented<T extends string | null>({
+  id,
+  title,
+  options,
+  value,
+  onChange,
+}: {
+  id: string;
+  title: string;
+  options: { label: string; value: T }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <section aria-labelledby={`${id}-label`}>
+      <h3 id={`${id}-label`} className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        {title}
+      </h3>
+      <div
+        role="radiogroup"
+        aria-labelledby={`${id}-label`}
+        className="mt-3 grid rounded-[14px] bg-surface p-1"
+        style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      >
+        {options.map((opt) => {
+          const active = value === opt.value;
+          return (
+            <button
+              key={opt.label}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(opt.value)}
+              className="relative h-11 rounded-[10px] px-1 text-[13.5px] font-semibold text-ink"
+            >
+              {active && (
+                <motion.span
+                  layoutId={`${id}-segment`}
+                  aria-hidden
+                  className="absolute inset-0 rounded-[10px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)]"
+                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                />
+              )}
+              <span className="relative block truncate">{opt.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }

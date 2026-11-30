@@ -8,8 +8,8 @@ import { Sheet } from "./Sheet";
 /** Sheets opened from the TopHeader (location + notifications), shared by home and catalog. */
 
 export const NOTIFICATIONS = [
-  { id: 1, title: "Fin de semana en el showroom", body: "Probá cualquier deportivo este sábado: agendá una visita para reservar tu horario.", time: "2 h" },
-  { id: 2, title: "Recién llegado a Argentina", body: "Un Range Rover Autobiography 2025 ya está a la venta en nuestro showroom de Buenos Aires.", time: "1 d" },
+  { id: 1, title: "Temporada de verano", body: "Reservá tus entregas de diciembre a marzo para restaurantes y hoteles de la costa.", time: "2 h" },
+  { id: 2, title: "Ahora llegamos a Rocha", body: "Sumamos entregas programadas en Rocha, además de Montevideo y Maldonado.", time: "1 d" },
 ];
 
 export function LocationSheet({
@@ -52,7 +52,7 @@ export function LocationSheet({
                 <span className="block text-[15px] font-semibold tracking-[-0.01em] text-ink">{loc}</span>
                 <span className="block text-[13px] text-muted tabular-nums">
                   {city ? `${city} · ` : ""}
-                  {count} {count === 1 ? "auto" : "autos"} a la venta
+                  {count} {count === 1 ? "producto" : "productos"} disponibles
                 </span>
               </span>
               {active && <Check size={20} strokeWidth={2.5} aria-hidden className="text-accent" />}

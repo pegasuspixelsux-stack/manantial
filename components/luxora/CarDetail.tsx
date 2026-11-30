@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MotionConfig } from "motion/react";
-import { ArrowLeft, BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Droplets, MessageCircle, Recycle, Star, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 import { ikUrl } from "@/lib/imagekit";
-import { formatMileage, formatPrice, isListed, vehicleAlt, vehicleTitle, VEHICLE_STATUS_LABEL, type Vehicle } from "@/lib/inventory";
+import { isCutoutImage } from "@/lib/catalog";
+import { formatPrice, formatPricePerLiter, formatVolume, isListed, packLabel, totalLiters, vehicleAlt, vehicleTitle, VEHICLE_STATUS_LABEL, type Vehicle } from "@/lib/inventory";
 import { countryPath, makePath } from "@/lib/countries";
 import { useInventory } from "@/lib/useInventory";
 import { ScheduleVisitSheet, type VisitMode } from "./ScheduleVisitSheet";
@@ -19,7 +20,7 @@ const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? 
 export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles?: Vehicle[] }) {
   const { vehicles, loading } = useInventory(initialVehicles);
   const [mode, setMode] = useState<VisitMode | null>(null);
-  // Unpublished cars behave as unlisted on the storefront.
+  // Unpublished products behave as unlisted on the storefront.
   const car = vehicles.find((v) => v.id === id && v.published !== false);
 
   if (loading) return <CarDetailSkeleton />;
@@ -27,10 +28,10 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
     return (
       <Shell>
         <div className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
-          <h1 className="t-h1-detail">Este auto ya no está publicado</h1>
-          <p className="mt-1 text-[14.5px] text-muted">Puede que ya se haya vendido. Mirá nuestros otros autos a la venta.</p>
-          <Link href="/cars" className="press mt-5 flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white">
-            Ver autos
+          <h1 className="t-h1-detail">Este producto ya no está publicado</h1>
+          <p className="mt-1 text-[14.5px] text-muted">Puede que lo hayamos discontinuado. Mirá el resto de nuestros productos.</p>
+          <Link href="/productos" className="press mt-5 flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white">
+            Ver catálogo
           </Link>
         </div>
       </Shell>
@@ -47,12 +48,12 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
           items={[
             { name: "Inicio", href: "/" },
             { name: car.country, href: countryPath(car.country) },
-            { name: car.make, href: makePath(car.country, car.make) },
-            { name: `${car.year} ${vehicleTitle(car)}` },
+            { name: car.category, href: makePath(car.country, car.category) },
+            { name: vehicleTitle(car) },
           ]}
         />
 
-        {/* Sold: no dead end — explain, offer similar cars and a "similar model" visit */}
+        {/* Out of stock: no dead end — explain and offer alternatives */}
         {sold && <SoldNotice car={car} similar={similar} onSimilarVisit={() => setMode("similar")} />}
 
         {/*
@@ -71,9 +72,9 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
                 <Actions car={car} sold={sold} onOpen={setMode} />
               </div>
               <ul className="mt-6 hidden flex-col gap-2.5 border-t border-black/[0.06] pt-5 text-[13.5px] text-muted lg:flex">
-                <li className="flex items-center gap-2"><ShieldCheck size={16} aria-hidden className="text-accent" /> Inspección de 150 puntos e historial verificado</li>
-                <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden className="text-accent" /> Showroom abierto de lunes a sábado, 10:00–19:00</li>
-                <li className="flex items-center gap-2"><MapPin size={16} aria-hidden className="text-accent" /> {car.location}</li>
+                <li className="flex items-center gap-2"><Truck size={16} aria-hidden className="text-accent" /> Envío a domicilio en {car.city || car.location}, lunes a sábado</li>
+                <li className="flex items-center gap-2"><Droplets size={16} aria-hidden className="text-accent" /> Agua mineral natural, envasada en origen</li>
+                <li className="flex items-center gap-2"><Recycle size={16} aria-hidden className="text-accent" /> {car.category === "Bidón 20 L" ? "Envase retornable: lo retiramos en la próxima entrega" : "Envase 100% reciclable"}</li>
               </ul>
             </div>
           </div>
@@ -82,11 +83,11 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
             <Specs car={car} />
 
             <section aria-labelledby="about-title" className="mt-4 sm:mt-8">
-              <h2 id="about-title" className="t-h2">Sobre este auto</h2>
+              <h2 id="about-title" className="t-h2">Sobre este producto</h2>
+              <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-muted">{car.description}</p>
               <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-muted">
-                Este {vehicleTitle(car)} {car.trim} {car.year} tiene {formatMileage(car.mileage)} y pasó nuestra inspección de 150
-                puntos. Color exterior {car.exteriorColor}, interior {car.interiorColor}. Visitá nuestro showroom en {car.location} para
-                verlo en persona y hacer una prueba de manejo.
+                {packLabel(car)} de {formatVolume(car.volumeMl)}: {totalLiters(car).toLocaleString("es-UY")} litros en total, a{" "}
+                {formatPricePerLiter(car)}. Coordinamos la entrega en {car.city || car.location} el día y horario que elijas.
               </p>
             </section>
 
@@ -117,7 +118,7 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
               onClick={() => setMode(sold ? "similar" : "visit")}
               className="press h-[52px] flex-1 rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#C7C7CC]"
             >
-              {sold ? "Agendar visita por un similar" : "Agendar visita"}
+              {sold ? "Avisarme cuando haya stock" : "Pedir con entrega"}
             </button>
           </div>
         </div>
@@ -133,11 +134,11 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-white">
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/85 backdrop-blur-[12px]">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-2 sm:px-6 lg:px-8">
-          <Link href="/cars" className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
-            <ArrowLeft size={18} aria-hidden /> Autos a la venta
+          <Link href="/productos" className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
+            <ArrowLeft size={18} aria-hidden /> Catálogo
           </Link>
           <div className="flex items-center gap-1">
-            <Link href="/" aria-label="LUXORA, inicio" className="hidden h-11 items-center px-2 text-[17px] font-extrabold tracking-[0.08em] sm:flex">LUXORA</Link>
+            <Link href="/" aria-label="Manantial, inicio" className="hidden h-11 items-center px-2 font-display text-[19px] font-semibold tracking-[-0.03em] sm:flex">Manantial</Link>
             <BurgerMenu />
           </div>
         </div>
@@ -145,11 +146,6 @@ function Shell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto max-w-[1200px] px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+120px)] sm:px-6 sm:pt-6 lg:px-8 lg:pb-16">{children}</main>
     </div>
   );
-}
-
-/** Trim, unless the model name already includes it (e.g. "911 GT3" + "GT3"). */
-function displayTrim(car: Vehicle) {
-  return car.trim && !car.model.toLowerCase().includes(car.trim.toLowerCase()) ? car.trim : "";
 }
 
 function SaleHeader({ car }: { car: Vehicle }) {
@@ -162,29 +158,29 @@ function SaleHeader({ car }: { car: Vehicle }) {
           <span aria-hidden className="size-1.5 rounded-full bg-current" />
           {VEHICLE_STATUS_LABEL[car.status]}
         </span>
-        {car.verified && (
-          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-accent/10 pr-2.5 pl-1.5 text-[12px] font-semibold text-accent">
-            <BadgeCheck size={15} fill="#007AFF" stroke="#fff" strokeWidth={2.25} aria-hidden /> Verificado
+        {car.featured && (
+          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-[#F5A524]/12 pr-2.5 pl-1.5 text-[12px] font-semibold text-[#9A6200]">
+            <Star size={14} fill="#F5A524" stroke="#F5A524" aria-hidden /> Destacado
           </span>
         )}
+        <span className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-[12px] font-semibold text-ink">{car.waterType}</span>
       </div>
-      {/* h1 = "{Year} {Make} {Model} {Trim}" (trim omitted when the model already contains it) */}
+      {/* h1 = product name, brand above */}
       <h1 className="t-h1-detail mt-2 sm:mt-3">
-        <span className="block text-[13.5px] font-medium tracking-normal text-muted tabular-nums">
-          {car.year} {car.make}
-        </span>
+        <span className="block text-[13.5px] font-medium tracking-normal text-muted">{car.brand}</span>
         <span className="sr-only"> </span>
-        {car.model}
-        {displayTrim(car) && <span className="font-semibold text-muted"> {displayTrim(car)}</span>}
+        {car.name}
       </h1>
       <p className="mt-2 text-[30px] leading-none font-bold sm:mt-3 tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</p>
-      <p className="mt-1.5 text-[13px] text-muted">Precio de venta · sin impuestos ni empadronamiento</p>
+      <p className="mt-1.5 text-[13px] text-muted tabular-nums">
+        {packLabel(car)} · {formatPricePerLiter(car)} · IVA incluido
+      </p>
     </div>
   );
 }
 
 function Actions({ car, sold, onOpen }: { car: Vehicle; sold: boolean; onOpen: (m: VisitMode) => void }) {
-  const waText = encodeURIComponent(`Hola, me interesa el ${vehicleTitle(car)} ${car.year} (${car.stockNumber}).`);
+  const waText = encodeURIComponent(`Hola, quiero pedir ${vehicleTitle(car)} (${car.sku}).`);
   return (
     <>
       <button
@@ -192,11 +188,11 @@ function Actions({ car, sold, onOpen }: { car: Vehicle; sold: boolean; onOpen: (
         onClick={() => onOpen(sold ? "similar" : "visit")}
         className="press h-[52px] rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#C7C7CC]"
       >
-        {sold ? "Agendar visita por un modelo similar" : "Agendar visita"}
+        {sold ? "Avisarme cuando haya stock" : "Pedir con entrega"}
       </button>
       {!sold && (
         <button type="button" onClick={() => onOpen("inquiry")} className="press h-12 rounded-[16px] bg-surface text-[15px] font-semibold text-ink">
-          Consultar por este auto
+          Consultar precio por cantidad
         </button>
       )}
       {!sold && WHATSAPP && (
@@ -215,27 +211,24 @@ function Actions({ car, sold, onOpen }: { car: Vehicle; sold: boolean; onOpen: (
 
 function Specs({ car }: { car: Vehicle }) {
   const rows: [string, string][] = [
-    ["Kilometraje", formatMileage(car.mileage)],
-    ["Año", String(car.year)],
-    ["Motor", car.engine],
-    ["Potencia", car.horsepower ? `${car.horsepower} HP` : "—"],
-    ["Transmisión", car.transmission],
-    ["Tracción", car.drivetrain],
-    ["Combustible", car.fuel],
-    ["Exterior", car.exteriorColor],
-    ["Interior", car.interiorColor],
-    ["VIN", car.vin || "—"],
-    ["N.º de stock", car.stockNumber],
-    ["Ubicación", car.location],
+    ["Presentación", car.category],
+    ["Volumen por envase", formatVolume(car.volumeMl)],
+    ["Cantidad", packLabel(car)],
+    ["Total", `${totalLiters(car).toLocaleString("es-UY")} L`],
+    ["Tipo de agua", car.waterType],
+    ["Envase", car.container],
+    ["Precio por litro", formatPricePerLiter(car)],
+    ["Stock", car.status === "sold" ? "Sin stock" : `${car.stock} ${car.stock === 1 ? "unidad" : "unidades"}`],
+    ["SKU", car.sku],
   ];
   return (
     <section aria-labelledby="specs-title" className="mt-4 sm:mt-8">
-      <h2 id="specs-title" className="t-h2">Ficha técnica</h2>
+      <h2 id="specs-title" className="t-h2">Ficha del producto</h2>
       <dl className="mt-2 grid grid-cols-2 sm:mt-3 overflow-hidden rounded-[18px] border border-black/[0.06] sm:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label} className="-mt-px -ml-px border-t border-l border-black/[0.06] px-4 py-3">
             <dt className="text-[12px] font-medium text-muted">{label}</dt>
-            <dd className={`mt-0.5 truncate text-[14.5px] font-semibold tabular-nums ${label === "VIN" ? "font-mono text-[13px] tracking-tight" : ""}`} title={value}>
+            <dd className={`mt-0.5 truncate text-[14.5px] font-semibold tabular-nums ${label === "SKU" ? "font-mono text-[12.5px] tracking-tight" : ""}`} title={value}>
               {value}
             </dd>
           </div>
@@ -259,7 +252,7 @@ function Gallery({ car }: { car: Vehicle }) {
 
   return (
     <section aria-label="Fotos" aria-roledescription="carrusel">
-      <div className="relative overflow-hidden rounded-[22px] bg-surface">
+      <div className="relative overflow-hidden rounded-[22px] bg-[#EAF4FB]">
         <div
           ref={scroller}
           onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
@@ -268,10 +261,10 @@ function Gallery({ car }: { car: Vehicle }) {
           {images.map((src, i) => (
             <div key={`${src}-${i}`} className="relative h-full w-full shrink-0 snap-center" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${images.length}`}>
               {src.startsWith("/") ? (
-                <Image src={src} alt={vehicleAlt(car, i + 1)} fill preload={i === 0} sizes="(max-width: 1023px) 100vw, 780px" className="object-cover" />
+                <Image src={src} alt={vehicleAlt(car, i + 1)} fill preload={i === 0} sizes="(max-width: 1023px) 100vw, 780px" className={isCutoutImage(src) ? "object-contain py-[6%] drop-shadow-[0_14px_20px_rgba(10,60,110,0.18)]" : "object-contain"} />
               ) : src ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={ikUrl(src, { w: 1600, h: 1000, fo: "auto" })} alt={vehicleAlt(car, i + 1)} width={1600} height={1000} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} className="size-full object-cover" />
+                <img src={ikUrl(src, { w: 1600, h: 1000, fo: "auto" })} alt={vehicleAlt(car, i + 1)} width={1600} height={1000} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} className="size-full object-contain" />
               ) : null}
             </div>
           ))}
@@ -306,7 +299,7 @@ function Gallery({ car }: { car: Vehicle }) {
               className={`relative h-14 w-[76px] shrink-0 overflow-hidden rounded-[10px] transition-opacity duration-150 ${i === index ? "ring-2 ring-ink" : "opacity-60 hover:opacity-100"}`}
             >
               {src.startsWith("/") ? (
-                <Image src={src} alt="" fill sizes="76px" className="object-cover" />
+                <Image src={src} alt="" fill sizes="76px" className={isCutoutImage(src) ? "object-contain p-1.5" : "object-cover"} />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={ikUrl(src, { w: 152, h: 112, fo: "auto" })} alt="" className="size-full object-cover" />
@@ -332,14 +325,13 @@ export function CarDetailSkeleton() {
   );
 }
 
-/** Similar listed cars: same make in the same country, then same category in the country, then same make elsewhere. */
+/** Related listed products in the same market: same presentation, then same water type, then the rest. */
 function similarTo(car: Vehicle, vehicles: Vehicle[]) {
-  const pool = vehicles.filter((v) => v.id !== car.id && isListed(v));
+  const pool = vehicles.filter((v) => v.id !== car.id && isListed(v) && v.country === car.country);
   const ranked = [
-    ...pool.filter((v) => v.make === car.make && v.country === car.country),
-    ...pool.filter((v) => v.category === car.category && v.country === car.country),
-    ...pool.filter((v) => v.make === car.make),
     ...pool.filter((v) => v.category === car.category),
+    ...pool.filter((v) => v.waterType === car.waterType),
+    ...pool,
   ];
   return [...new Map(ranked.map((v) => [v.id, v])).values()].slice(0, 4);
 }
@@ -350,14 +342,14 @@ function SoldNotice({ car, similar, onSimilarVisit }: { car: Vehicle; similar: V
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="inline-flex h-6 items-center gap-1.5 rounded-full bg-[#16A34A]/10 px-2.5 text-[12px] font-semibold text-[#15803D]">
-            <span aria-hidden className="size-1.5 rounded-full bg-current" /> Vendido
+            <span aria-hidden className="size-1.5 rounded-full bg-current" /> Sin stock
           </p>
           <h2 id="sold-title" className="t-h2 mt-2">
-            Vehículo vendido
+            Sin stock por el momento
           </h2>
           <p className="t-lead mt-1">
-            Este {vehicleTitle(car)} ya tiene dueño. Te mostramos unidades similares disponibles en {car.country}, o agendá una visita y te
-            ayudamos a encontrar uno igual.
+            {vehicleTitle(car)} se agotó en {car.country}. Te mostramos alternativas disponibles, o dejanos tus datos y te avisamos
+            cuando vuelva.
           </p>
         </div>
         <button
@@ -365,7 +357,7 @@ function SoldNotice({ car, similar, onSimilarVisit }: { car: Vehicle; similar: V
           onClick={onSimilarVisit}
           className="press flex h-12 shrink-0 items-center justify-center rounded-[14px] bg-ink px-5 text-[15px] font-semibold text-white"
         >
-          Agendar visita por un modelo similar
+          Avisarme cuando haya stock
         </button>
       </div>
       {similar.length > 0 && (

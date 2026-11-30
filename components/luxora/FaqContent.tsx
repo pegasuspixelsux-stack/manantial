@@ -4,32 +4,32 @@ import { ChevronDown } from "lucide-react";
 
 export const FAQS: { q: string; a: string }[] = [
   {
-    q: "¿Los autos están inspeccionados?",
-    a: "Sí. Antes de publicarse, cada auto pasa una inspección de 150 puntos y verificamos su historial. Los autos con el sello azul están verificados.",
+    q: "¿Qué tipo de agua venden?",
+    a: "Agua mineral natural de manantial sin gas, envasada en origen. Cada ficha de producto indica el envase y el precio por litro.",
   },
   {
-    q: "¿Puedo ver y probar un auto antes de comprarlo?",
-    a: "Claro. Desde la ficha de cualquier auto podés agendar una visita: elegís el showroom, el día y el horario, y te esperamos para verlo y probarlo.",
+    q: "¿Qué formatos tienen?",
+    a: "Cuatro formatos de agua mineral sin gas: botellas de 600 ml y 1 L, bidón de 6 L con manija y bidón de 20 L para dispenser.",
   },
   {
-    q: "¿Ofrecen financiación?",
-    a: "Sí. Con la calculadora de Financiación obtenés una cuota estimada; después armamos el plan con la entidad financiera que más te convenga. La tasa, el plazo y la aprobación dependen de la entidad.",
+    q: "¿Cómo funciona el bidón de 20 L retornable?",
+    a: "La primera vez comprás el bidón con envase incluido. Después pagás solo la recarga: cuando te llevamos uno lleno, retiramos el vacío, que se higieniza y se vuelve a llenar.",
   },
   {
-    q: "¿Puedo entregar mi auto como parte de pago?",
-    a: "Sí. Lo inspeccionamos en el showroom y te hacemos una oferta, que se descuenta del precio del auto que elijas.",
+    q: "¿Hacen envíos a domicilio?",
+    a: "Sí, de lunes a sábado en la costa: Montevideo, Maldonado y Rocha. Al hacer el pedido elegís el día y la franja horaria, y te confirmamos por WhatsApp.",
   },
   {
-    q: "¿Puedo reservar un auto?",
-    a: "Sí, consultanos para reservarlo. Mientras está reservado, aparece con la etiqueta «Reservado» en el catálogo.",
+    q: "¿Cómo pago?",
+    a: "Al recibir el pedido, en efectivo, débito o transferencia. A empresas con cuenta mayorista también les facturamos a fin de mes.",
   },
   {
-    q: "¿En qué países están?",
-    a: "Tenemos showrooms en Uruguay y Argentina. Podés filtrar el catálogo por ubicación para ver los autos disponibles en cada uno.",
+    q: "¿Tienen precios para restaurantes, hoteles o compras grandes?",
+    a: "Sí. Con una cuenta mayorista accedés a precios por volumen y entregas programadas. Registrá tu negocio desde el formulario de Contacto.",
   },
   {
     q: "¿Cómo me comunico con ustedes?",
-    a: "Por WhatsApp, llamando a tu showroom más cercano o con el formulario de Contacto. Te respondemos a la brevedad.",
+    a: "Por WhatsApp, llamando a tu centro de distribución más cercano o con el formulario de Contacto. Te respondemos a la brevedad.",
   },
 ];
 

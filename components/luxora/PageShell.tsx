@@ -29,12 +29,12 @@ export function PageShell({
         <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/85 backdrop-blur-[12px]">
           <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-2 sm:px-6 lg:px-8">
             {/* Brand mark is a link, never a heading */}
-            <Link href="/" aria-label="LUXORA, inicio" className="flex h-11 items-center px-0 text-[18px] font-extrabold tracking-[0.08em] text-ink">
-              LUXORA
+            <Link href="/" aria-label="Manantial, inicio" className="flex h-11 items-center px-0 text-[19px] font-semibold tracking-[-0.03em] text-ink">
+              Manantial
             </Link>
             <div className="flex items-center gap-1">
-              <Link href="/cars" className="press hidden h-11 items-center rounded-full px-4 text-[14.5px] font-medium text-ink hover:bg-surface-2 sm:flex">
-                Ver autos
+              <Link href="/productos" className="press hidden h-11 items-center rounded-full px-4 text-[14.5px] font-medium text-ink hover:bg-surface-2 sm:flex">
+                Ver productos
               </Link>
               <BurgerMenu />
             </div>

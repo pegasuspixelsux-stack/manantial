@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Eye, EyeOff, Info, Loader2, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, CalendarSync, Droplets, Eye, EyeOff, Info, Loader2, Sparkles, Truck } from "lucide-react";
 import { authErrorMessage, signInDemo, signInWithEmail, signUpWithEmail } from "@/lib/auth";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { useId, useState, type FormEvent } from "react";
@@ -13,9 +13,9 @@ type Mode = "signin" | "signup";
 type Errors = Partial<Record<"name" | "email" | "password", string>>;
 
 const PROMISES = [
-  { icon: BadgeCheck, label: "Autos verificados" },
-  { icon: ShieldCheck, label: "Inspección de 150 puntos" },
-  { icon: Star, label: "Financiación disponible" },
+  { icon: Truck, label: "Entregas programadas" },
+  { icon: Droplets, label: "Precios mayoristas" },
+  { icon: CalendarSync, label: "Pedidos recurrentes" },
 ];
 
 export function LoginView() {
@@ -24,7 +24,7 @@ export function LoginView() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-dvh overflow-hidden bg-ink text-white">
-        <Image src="/cars/login-bg.webp" alt="" fill preload sizes="100vw" className="object-cover" />
+        <Image src="/login-bg.webp" alt="" fill preload sizes="100vw" className="object-cover" />
         {/* 50% overlay for legibility */}
         <div aria-hidden className="absolute inset-0 bg-black/50" />
 
@@ -35,27 +35,27 @@ export function LoginView() {
               className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full bg-white/15 pr-4 pl-3 text-[14px] font-medium backdrop-blur-md"
             >
               <ArrowLeft size={16} strokeWidth={2.25} aria-hidden />
-              Volver a los autos
+              Volver a la tienda
             </Link>
-            <p className="text-[18px] font-extrabold tracking-[0.08em]">LUXORA</p>
+            <p className="text-[18px] font-extrabold tracking-[-0.02em]">Manantial</p>
           </header>
 
           <div className="grid items-center gap-8 py-8 lg:grid-cols-2 lg:gap-16 lg:py-12">
             {/* Left column: brand message */}
             <section aria-labelledby="login-hero" className="max-w-[560px]">
               <p className="text-[12px] font-semibold tracking-[0.16em] text-white/75 uppercase sm:text-[13px]">
-                Luxora · Drive Luxury
+                Manantial · Acceso mayorista
               </p>
               <h2
                 id="login-hero"
                 className="mt-2 text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[44px] lg:text-[56px]"
               >
-                Tu próximo auto
+                Tu agua, siempre
                 <br />
-                <span className="text-[#FFD27A]">empieza acá.</span>
+                <span className="text-[#9FE3FF]">a tiempo.</span>
               </h2>
               <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-white/85 sm:text-[17px]">
-                Gestioná el inventario, seguí cada consulta y mantené las visitas al día, todo desde un solo panel.
+                Pedidos mayoristas para restaurantes, hoteles y comercios: repetí tu pedido, programá entregas y seguí cada envío desde un solo lugar.
               </p>
               <ul className="mt-6 hidden flex-wrap gap-2 sm:flex">
                 {PROMISES.map(({ icon: Icon, label }) => (
@@ -161,9 +161,9 @@ function AuthCard({ mode, onModeChange }: { mode: Mode; onModeChange: (m: Mode) 
       </h1>
       <p className="mt-1 text-[14.5px] text-muted">
         {isSignup
-          ? "Sumate a LUXORA en menos de un minuto."
+          ? "Abrí tu cuenta mayorista en menos de un minuto."
           : isFirebaseConfigured
-            ? "Ingresá al panel de tu concesionario."
+            ? "Ingresá a tu cuenta mayorista."
             : "Modo demo: dejá los campos vacíos y tocá Ingresar."}
       </p>
 
@@ -286,7 +286,7 @@ function AuthCard({ mode, onModeChange }: { mode: Mode; onModeChange: (m: Mode) 
       </form>
 
       <p className="mt-6 text-center text-[14px] text-muted">
-        {isSignup ? "¿Ya tenés cuenta?" : "¿Sos nuevo en LUXORA?"}{" "}
+        {isSignup ? "¿Ya tenés cuenta?" : "¿Todavía no tenés cuenta mayorista?"}{" "}
         <button type="button" onClick={switchMode} className="min-h-11 font-semibold text-ink underline-offset-4 hover:underline">
           {isSignup ? "Ingresar" : "Crear una cuenta"}
         </button>

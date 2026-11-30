@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Phone, Truck } from "lucide-react";
 import { useMemo } from "react";
 import { COUNTRIES, countryPath, makePath, modelPath, slugify, type CountryName } from "@/lib/countries";
 import { isListed, type Vehicle } from "@/lib/inventory";
@@ -10,12 +10,13 @@ import { useInventory } from "@/lib/useInventory";
 import { PageShell, Panel, type Crumb } from "./PageShell";
 import { VehicleGrid } from "./VehicleGrid";
 
+/** makeSlug = presentation (category), modelSlug = water type. */
 export type LandingScope = { country: CountryName; makeSlug?: string; modelSlug?: string };
 
 type LinkChip = { href: string; label: string; count: number };
 
 /**
- * Shared layout for /uy, /ar, /autos/[country]/[make] and /autos/[country]/[make]/[model].
+ * Shared layout for /uy, /ar, /agua/[country]/[make] and /agua/[country]/[make]/[model].
  * Server passes the initial (SEO) inventory; the live client listener refreshes it.
  */
 export function InventoryLanding({
@@ -48,8 +49,8 @@ export function InventoryLanding({
         (v) =>
           isListed(v) &&
           v.country === scope.country &&
-          (!scope.makeSlug || slugify(v.make) === scope.makeSlug) &&
-          (!scope.modelSlug || slugify(v.model) === scope.modelSlug),
+          (!scope.makeSlug || slugify(v.category) === scope.makeSlug) &&
+          (!scope.modelSlug || slugify(v.waterType) === scope.modelSlug),
       ),
     [vehicles, scope.country, scope.makeSlug, scope.modelSlug],
   );
@@ -81,17 +82,17 @@ export function InventoryLanding({
       <section aria-labelledby="landing-results">
         <div className="mb-2 flex items-baseline justify-between sm:mb-4">
           <h2 id="landing-results" className="t-h2">
-            Autos disponibles
+            Productos disponibles
           </h2>
           <p aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums sm:text-[14px]">
-            {shown.length} {shown.length === 1 ? "auto" : "autos"}
+            {shown.length} {shown.length === 1 ? "producto" : "productos"}
           </p>
         </div>
         <VehicleGrid
           cars={shown}
           emptyState={{
-            hint: `En este momento no hay unidades disponibles. Mirá el resto del catálogo en ${scope.country}.`,
-            actionLabel: `Ver autos en ${scope.country}`,
+            hint: `En este momento no hay stock de esta presentación. Mirá el resto de los productos en ${scope.country}.`,
+            actionLabel: `Ver productos en ${scope.country}`,
             onAction: () => (window.location.href = countryPath(scope.country)),
           }}
         />
@@ -100,14 +101,14 @@ export function InventoryLanding({
       {showrooms && showrooms.length > 0 && (
         <section aria-labelledby="showroom-title" className="mt-6 sm:mt-12">
           <h2 id="showroom-title" className="t-h2">
-            {showrooms.length === 1 ? "Nuestro showroom" : "Nuestros showrooms"} en {scope.country}
+            {showrooms.length === 1 ? "Centro de distribución" : "Centros de distribución"} en {scope.country}
           </h2>
           <ul className="mt-2 grid gap-2 sm:mt-4 sm:grid-cols-2 sm:gap-6">
             {showrooms.map((l) => (
               <li key={l.id}>
                 <Panel className="h-full p-5">
                   <h3 className="t-h3">
-                    LUXORA {l.city || l.name}
+                    Manantial {l.city || l.name}
                   </h3>
                   <ul className="mt-3 flex flex-col gap-1 text-[14px]">
                     <li className="flex min-h-8 items-start gap-2">
@@ -124,8 +125,8 @@ export function InventoryLanding({
                     </li>
                   </ul>
                   <p className="mt-3 flex items-start gap-2 text-[13.5px] leading-snug text-muted">
-                    <CalendarDays size={16} aria-hidden className="mt-0.5 shrink-0 text-accent" />
-                    Elegí un auto y tocá “Agendar visita” para reservar día y horario de prueba.
+                    <Truck size={16} aria-hidden className="mt-0.5 shrink-0 text-accent" />
+                    Entregas programadas para restaurantes, hoteles y comercios.
                   </p>
                 </Panel>
               </li>
@@ -154,7 +155,7 @@ export function InventoryLanding({
 
       <div className="mt-6 sm:mt-12">
         <Link href={countryPath(other.name)} className="press inline-flex h-11 items-center gap-1.5 rounded-full bg-ink px-5 text-[14px] font-semibold text-white">
-          Ver autos en {other.name} <ArrowRight size={15} aria-hidden />
+          Ver productos en {other.name} <ArrowRight size={15} aria-hidden />
         </Link>
       </div>
     </PageShell>

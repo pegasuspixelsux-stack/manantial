@@ -10,7 +10,8 @@ import { SAMPLE_VEHICLES, type Vehicle } from "./inventory";
 import { isCountryName } from "./countries";
 import { SAMPLE_LOCATIONS } from "./locationsData";
 
-const KEY = "luxora:demo-vehicles";
+// New key: car-era demo data saved under the old key is ignored.
+const KEY = "manantial:demo-products";
 const EVENT = "luxora:vehicles";
 let cache: { raw: string | null; list: Vehicle[] } = { raw: null, list: SAMPLE_VEHICLES };
 
@@ -27,7 +28,7 @@ export function readDemoVehicles(): Vehicle[] {
         country: isCountryName(v.country) ? v.country : isCountryName(v.location) ? v.location : "Uruguay",
         city: v.city ?? SAMPLE_LOCATIONS.find((l) => l.name === v.location)?.city ?? "",
         dealerId: v.dealerId ?? SAMPLE_LOCATIONS.find((l) => l.name === v.location)?.id ?? "uruguay",
-        dealerName: v.dealerName ?? `LUXORA ${SAMPLE_LOCATIONS.find((l) => l.name === v.location)?.city ?? v.location}`,
+        dealerName: v.dealerName ?? `Manantial ${SAMPLE_LOCATIONS.find((l) => l.name === v.location)?.city ?? v.location}`,
         createdAt: new Date(v.createdAt),
       }));
     }

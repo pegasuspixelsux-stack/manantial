@@ -30,7 +30,7 @@ export function VehicleGrid({ cars, emptyState, columns = 2 }: Props) {
         <span className="grid size-12 place-items-center rounded-full bg-white text-muted">
           <SearchX size={22} strokeWidth={2} aria-hidden />
         </span>
-        <p className="mt-4 text-[16px] font-semibold tracking-[-0.015em] text-ink">Ningún auto coincide</p>
+        <p className="mt-4 text-[16px] font-semibold tracking-[-0.015em] text-ink">Ningún producto coincide</p>
         <p className="mt-1 max-w-[240px] text-[14px] leading-snug text-muted">{emptyState.hint}</p>
         <button
           type="button"
