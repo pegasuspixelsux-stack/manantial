@@ -30,6 +30,21 @@ html {
   scrollbar-gutter: stable;
 }
 
+/*
+ * Pages with the water backdrop: the document background (what iOS Safari paints behind its
+ * translucent toolbar and in overscroll) matches the photo's average tone instead of white.
+ */
+/* html only: a body background would paint above the fixed -z-10 backdrop and hide the photo. */
+html:has(.water-backdrop) {
+  background-color: #647998;
+}
+/* Phones: the backdrop carries the nav-colored overlay (55%), so match the blended tone. */
+@media (max-width: 639px) {
+  html:has(.water-backdrop) {
+    background-color: #3e5d81;
+  }
+}
+
 body {
   color: var(--color-ink);
   font-family: var(--font-sans);
