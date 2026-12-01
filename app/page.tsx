@@ -12,11 +12,7 @@ export const metadata = pageMetadata({
 
 // Browser chrome matches the hero before hydration (TopHeader keeps it in sync on scroll).
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(max-width: 639px)", color: "#0A4C86" },
-    { media: "(min-width: 640px) and (max-width: 1023px)", color: "#ffffff" },
-    { media: "(min-width: 1024px)", color: "#0A4C86" },
-  ],
+  themeColor: "#0F4C81",
 };
 
 export default async function Home() {

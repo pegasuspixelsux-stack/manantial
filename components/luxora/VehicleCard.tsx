@@ -29,7 +29,7 @@ export function VehicleCard({ car, eager }: Props) {
       aria-label={label}
       className="press group block w-full rounded-[18px] text-left focus-visible:outline-offset-4"
     >
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-[18px] bg-white/10 ring-1 ring-white/25">
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[18px] bg-white ring-1 ring-[#DCE7F2]">
         {remote ? (
           // ImageKit delivery with f-auto/q-auto and a fixed crop box
           // eslint-disable-next-line @next/next/no-img-element
@@ -70,14 +70,14 @@ export function VehicleCard({ car, eager }: Props) {
 
         <span
           aria-hidden
-          className="absolute top-2 right-2 rounded-full bg-[rgba(20,20,20,0.72)] px-2 py-[5px] text-[11px] leading-none font-semibold whitespace-nowrap text-white tabular-nums backdrop-blur-md"
+          className="absolute top-2 right-2 rounded-full bg-[#0B2545] px-2 py-[5px] text-[11px] leading-none font-semibold whitespace-nowrap text-white tabular-nums backdrop-blur-md"
         >
           {formatPrice(car.price)}
         </span>
 
         <span
           aria-hidden
-          className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-[5px] text-[11px] leading-none font-semibold whitespace-nowrap text-[#0E2A47] tabular-nums backdrop-blur-md"
+          className="absolute bottom-2 left-2 rounded-full bg-[#E6F0FA] px-2 py-[5px] text-[11px] leading-none font-semibold whitespace-nowrap text-[#0F4C81] tabular-nums backdrop-blur-md"
         >
           {packLabel(car)} · {formatVolume(car.volumeMl)}
         </span>

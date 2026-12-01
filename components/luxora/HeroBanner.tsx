@@ -12,7 +12,7 @@ type Props = {
 };
 
 /** Top of the hero gradient — TopHeader tints the browser chrome / header with it. */
-export const HERO_TOP = "#0A4C86";
+export const HERO_TOP = "#0F4C81";
 
 /** Desktop hero cutouts (public/manantial): 20 L full height, the rest stepped down. */
 const BOTTLES = [
@@ -33,12 +33,13 @@ export function HeroBanner({ onBrowse }: Props) {
   return (
     <section
       aria-labelledby="hero-banner-title"
-      className="relative mt-0 h-[60vh] min-h-[480px] w-full overflow-hidden rounded-[22px] text-white max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none sm:mt-6 sm:min-h-[320px] sm:rounded-[28px] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:h-[75vh] lg:min-h-[440px] lg:w-[100cqw] lg:max-w-none lg:rounded-none"
+      className="relative mt-0 h-[65vh] min-h-[520px] w-full overflow-hidden rounded-[22px] bg-[#0F4C81] text-white max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none sm:mt-6 sm:min-h-[320px] sm:rounded-[28px] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:h-[75vh] lg:min-h-[440px] lg:w-[100cqw] lg:max-w-none lg:rounded-none"
     >
-      {/* No image of its own: the page-wide water backdrop shows through. This gradient keeps the white copy legible. */}
+      {/* The water photo lives only in the hero; the gradient keeps the white copy legible. */}
+      <Image src="/hero/hero-agua.webp" alt="" fill preload sizes="100vw" className="object-cover object-center" />
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#0A4C86_0%,rgba(10,76,134,0.82)_24%,rgba(10,76,134,0.45)_52%,rgba(10,76,134,0.08)_80%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#0F4C81_0%,rgba(15,76,129,0.82)_24%,rgba(15,76,129,0.5)_55%,rgba(15,76,129,0.15)_85%,rgba(15,76,129,0.05)_100%)]"
       />
       <span aria-hidden className="absolute inset-0 rounded-[22px] ring-1 ring-black/[0.06] ring-inset max-sm:rounded-t-none sm:rounded-[28px] lg:hidden" />
 
@@ -46,23 +47,24 @@ export function HeroBanner({ onBrowse }: Props) {
       <div className="relative h-full lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-2 lg:gap-6 lg:px-8 lg:pt-[84px] lg:pb-6">
         <div className="flex h-full flex-col justify-center p-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+12px)] sm:grid sm:grid-cols-[1fr_44%] sm:items-center sm:gap-4 sm:p-8 lg:col-span-2 lg:grid-cols-2 lg:gap-6 lg:p-0">
           <div className="relative w-full lg:max-w-[680px] lg:pl-10">
-            <p className="text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:text-[12.5px]">Agua mineral natural para empresas</p>
+            {SITE.googleReviews && <GoogleRating {...SITE.googleReviews} />}
+            <p className="mt-5 text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:mt-3 sm:text-[12.5px]">Agua mineral natural para empresas</p>
             <h2
               id="hero-banner-title"
-              className="mt-1.5 font-display text-[30px] leading-[1.06] font-semibold tracking-[-0.035em] [text-shadow:0_2px_18px_rgba(5,30,60,0.35)] sm:text-[34px] lg:text-[46px]"
+              className="mt-2 font-display text-[30px] leading-[1.12] font-semibold sm:mt-1.5 sm:leading-[1.06] tracking-[-0.035em] [text-shadow:0_2px_18px_rgba(5,30,60,0.35)] sm:text-[34px] lg:text-[46px]"
             >
               Agua pura de manantial,
               <br />
               <span className="text-[#9FE3FF]">directo a tu negocio</span>
             </h2>
-            <p className="mt-2.5 max-w-[332px] text-[13.5px] leading-snug text-white/90 sm:max-w-[342px] sm:text-[15px] lg:mt-4 lg:max-w-[524px] lg:text-[17px]">
+            <p className="mt-4 max-w-[332px] text-[14px] leading-relaxed text-white/90 sm:mt-2.5 sm:text-[13.5px] sm:leading-snug sm:max-w-[342px] sm:text-[15px] lg:mt-4 lg:max-w-[524px] lg:text-[17px]">
               Abastecemos restaurantes, hoteles y comercios con entregas programadas: botellas de 600 ml y 1 L y bidones de 6 L y 20 L.
             </p>
 
-            <div className="mt-4 flex w-full flex-col gap-2 sm:mt-5 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
+            <div className="mt-6 flex w-full flex-col gap-3 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
               <Link
                 href="/login"
-                className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#0A4C86] shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] transition-colors hover:bg-[#EAF4FB] lg:text-[15px]"
+                className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F4C81] px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors hover:bg-[#0c3f6b] lg:text-[15px]"
               >
                 <Building2 size={16} strokeWidth={2.25} aria-hidden />
                 Acceso mayorista
@@ -70,18 +72,16 @@ export function HeroBanner({ onBrowse }: Props) {
               <button
                 type="button"
                 onClick={onBrowse}
-                className="press flex h-12 w-full items-center justify-center gap-1.5 glass-clear rounded-full px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white transition-colors hover:bg-white/30 lg:text-[15px]"
+                className="press flex h-12 w-full items-center justify-center gap-1.5 glass-clear rounded-full px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors hover:bg-white lg:text-[15px]"
               >
                 Ver productos
                 <ArrowRight size={16} strokeWidth={2.5} aria-hidden />
               </button>
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-white/90 lg:text-[14px] lg:font-semibold">
-              <Truck size={14} strokeWidth={2.25} aria-hidden />
+            <p className="mt-5 flex items-start gap-1.5 text-[12.5px] leading-snug font-medium text-white/90 sm:mt-3 sm:items-center sm:text-[12px] lg:text-[14px] lg:font-semibold">
+              <Truck size={14} strokeWidth={2.25} aria-hidden className="mt-0.5 shrink-0 sm:mt-0" />
               Venta mayorista en la costa: Montevideo, Canelones, Maldonado y Rocha
             </p>
-
-            {SITE.googleReviews && <GoogleRating {...SITE.googleReviews} />}
           </div>
 
           {/* Desktop only: the four formats as transparent cutouts over the water, stepped by size */}
@@ -107,7 +107,7 @@ function GoogleRating({ rating, count, url }: { rating: number; count: number; u
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Calificación ${score} de 5 en Google, ${count} reseñas`}
-      className="press mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 py-1.5 pr-3 pl-2 text-[12.5px] font-semibold text-white shadow-[0_6px_18px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 backdrop-blur-md lg:mt-4 lg:text-[13.5px]"
+      className="press inline-flex items-center gap-2 min-h-8 rounded-full bg-white/15 py-1 pr-3 pl-1.5 text-[12px] font-semibold text-white/90 ring-1 ring-white/25 backdrop-blur-sm lg:text-[13px]"
     >
       <span aria-hidden className="grid size-5 place-items-center rounded-full bg-white">
       <svg viewBox="0 0 48 48" className="size-3.5">

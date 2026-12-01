@@ -23,7 +23,7 @@ export function CategoryChips({ value, onChange }: Props) {
       layoutScroll
       role="group"
       aria-label="Presentaciones"
-      className="no-scrollbar -mx-2 flex gap-5 overflow-x-auto scroll-px-2 px-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
+      className="no-scrollbar -mx-2 flex gap-2 overflow-x-auto py-1 scroll-px-2 px-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
     >
       {CATEGORY_FILTERS.map((c) => {
         const active = c === value;
@@ -37,20 +37,12 @@ export function CategoryChips({ value, onChange }: Props) {
             type="button"
             aria-pressed={active}
             onClick={() => select(c)}
-            // Plain text links: active is bolder + full ink. 44px tall hit area.
-            className="press relative grid h-11 shrink-0 items-center"
+            // Pills: active brand blue / white, inactive pale blue / brand blue. 44px tall hit area.
+            className={`press flex h-11 shrink-0 items-center rounded-full px-4 text-[14.5px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors duration-200 ${
+              active ? "bg-[#0F4C81] text-white" : "bg-[#E6F0FA] text-[#0F4C81] hover:bg-[#d8e7f6]"
+            }`}
           >
-            <span
-              className={`col-start-1 row-start-1 text-[15px] tracking-[-0.01em] whitespace-nowrap transition-colors duration-200 ${
-                active ? "font-bold text-ink" : "font-medium text-muted hover:text-ink"
-              }`}
-            >
-              {c}
-            </span>
-            {/* Invisible bold copy reserves the bold width so neighbours don't shift on select. */}
-            <span aria-hidden className="invisible col-start-1 row-start-1 text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap">
-              {c}
-            </span>
+            {c}
           </button>
         );
       })}

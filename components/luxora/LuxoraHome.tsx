@@ -144,7 +144,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
         {/* Same single-column layout at every size; the column widens on tablet/desktop */}
         <div className="relative mx-auto w-full max-w-[1440px]">
           <div>
-            <main className="px-2 pb-[calc(env(safe-area-inset-bottom)+112px)] sm:px-6 sm:pb-32 lg:px-8 lg:pb-16">
+            <main className="px-2 pb-[calc(env(safe-area-inset-bottom)+128px)] sm:px-6 sm:pb-36 lg:px-8 lg:pb-16">
               <TopHeader
                 location={location}
                 unreadCount={unread}
@@ -275,7 +275,7 @@ function ProfileTab() {
         <AccountCard />
       </div>
       <nav aria-label="Accesos rápidos" className="mt-2 max-w-[560px] sm:mt-4">
-        <ul className="overflow-hidden rounded-[18px] bg-white/10 ring-1 ring-white/25">
+        <ul className="overflow-hidden rounded-[18px] bg-[#F4F8FC] ring-1 ring-[#DCE7F2]">
           {SITE_LINKS.map(({ href, label, description, icon: Icon }) => (
             <li key={href} className="border-t border-black/[0.05] first:border-t-0">
               <Link href={href} className="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors duration-150 hover:bg-surface-2">
@@ -311,7 +311,7 @@ function ZonesTab() {
       </p>
       <ul className="mt-4 grid max-w-[1000px] gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         {ZONES.map((z) => (
-          <li key={z.name} className="rounded-[18px] bg-white/45 p-4 ring-1 ring-white/60">
+          <li key={z.name} className="rounded-[18px] bg-[#F4F8FC] p-4 ring-1 ring-[#DCE7F2]">
             <p className="flex items-center gap-1.5 text-[16px] font-semibold">
               <MapPin size={16} strokeWidth={2.25} aria-hidden className="text-accent" />
               {z.name}

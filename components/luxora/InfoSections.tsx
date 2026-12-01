@@ -109,7 +109,7 @@ function Collapsible({
           onClick={onToggle}
           className="press flex min-h-16 w-full items-center gap-3 rounded-[22px] px-4 py-3 text-left"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-[#0A4C86]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#E6F0FA] text-[#0F4C81]">
             <Icon size={19} strokeWidth={2.1} aria-hidden />
           </span>
           <span className="min-w-0 flex-1">

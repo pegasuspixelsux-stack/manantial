@@ -40,17 +40,16 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
   // Full-bleed band behind the header (pseudo-element spans the viewport via cqw).
   // On the hero it is fully transparent at the top (the hero runs underneath) and frosts on scroll.
   // Every page sits on the water backdrop, so the header is always the clear-glass bar with white text.
-  const band = scrolled
-    ? "lg:before:bg-[rgba(30,70,110,0.45)] lg:before:backdrop-blur-xl lg:before:backdrop-saturate-[1.6] lg:before:shadow-[inset_0_-1px_0_rgba(255,255,255,0.3)]"
-    : "lg:before:bg-transparent";
+  // Solid brand-blue bar on every page and scroll position.
+  const band = `lg:before:bg-[#0F4C81] ${scrolled ? "lg:before:shadow-[0_6px_18px_-12px_rgba(11,37,69,0.45)]" : ""}`;
   const chip = "lg:text-white lg:hover:bg-white/15";
   // Phone: clear over the hero until the page scrolls, then the usual white frosted bar.
   const phoneClear = onHero && !scrolled;
   const phoneBar = phoneClear
     ? // Fades from the hero's top tone to clear: invisible over the photo, but gives browsers that
       // sample the sticky header (iOS Safari) the right color for the status-bar area.
-      "max-sm:bg-[linear-gradient(to_bottom,#0A4C86,rgba(10,76,134,0))]"
-    : "max-sm:bg-[rgba(30,70,110,0.45)] max-sm:backdrop-blur-xl max-sm:backdrop-saturate-[1.6] max-sm:shadow-[inset_0_-1px_0_rgba(255,255,255,0.3)]";
+      "max-sm:bg-[#0F4C81]"
+    : "max-sm:bg-[#0F4C81] max-sm:shadow-[0_6px_18px_-12px_rgba(11,37,69,0.45)]";
   // Immersive browser chrome: tint the status/tab bar to match what sits under it.
   // Phone: the hero's scrimmed sky while the header is clear, white once it frosts.
   // Desktop: the hero band's blue (clear or frosted). Tablet: white header, white chrome.

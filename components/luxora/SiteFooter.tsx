@@ -65,7 +65,7 @@ export function SiteFooter({ category, location, onCategory, onLocation, withCon
             </p>
             <ul className="mt-5 flex flex-wrap gap-2">
               {PROMISES.map(({ icon: Icon, label }) => (
-                <li key={label} className="flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 ring-1 ring-white/25 text-[13px] font-medium text-ink">
+                <li key={label} className="flex h-9 items-center gap-1.5 rounded-full bg-[#F4F8FC] px-3 ring-1 ring-[#DCE7F2] text-[13px] font-medium text-ink">
                   <Icon size={15} strokeWidth={2.25} aria-hidden className="text-accent" />
                   {label}
                 </li>
@@ -122,7 +122,7 @@ export function SiteFooter({ category, location, onCategory, onLocation, withCon
           <AccountCard />
         </section>
 
-        <div className="mt-6 flex flex-col gap-1 border-t border-white/20 pt-5 text-[12.5px] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-1 border-t border-[#DCE7F2] pt-5 text-[12.5px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <p className="tabular-nums">© 2026 Manantial. Todos los derechos reservados.</p>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4">
             <Link href="/privacidad" className="inline-flex min-h-8 items-center hover:text-ink">
@@ -135,9 +135,9 @@ export function SiteFooter({ category, location, onCategory, onLocation, withCon
           </nav>
         </div>
       </footer>
-      <p className="mt-3 mb-2 text-center text-[12.5px] font-medium text-[#a8dcff] sm:mt-4">
+      <p className="mx-auto mt-3 mb-2 w-fit text-center text-[12.5px] font-medium text-muted sm:mt-4 lg:rounded-full lg:bg-white lg:px-4 lg:py-1.5 lg:ring-1 lg:ring-[#DCE7F2]">
         Gestionado por{" "}
-        <a href="https://pegasuspixels.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#a8dcff] underline underline-offset-4">
+        <a href="https://pegasuspixels.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0F4C81] underline underline-offset-4">
           Pegasus Pixels
         </a>
       </p>

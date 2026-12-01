@@ -37,12 +37,12 @@ export function HowWeWorkSection({ className = "mt-8 sm:mt-16 lg:mt-20" }: { cla
 
       <ol className="mt-5 grid gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:gap-5">
         {STEPS.map(({ icon: Icon, title, body }, i) => (
-          <li key={title} className="rounded-[22px] bg-white/10 p-5 ring-1 ring-white/25 sm:p-6">
+          <li key={title} className="rounded-[22px] bg-[#F4F8FC] p-5 ring-1 ring-[#DCE7F2] sm:p-6">
             <div className="flex items-center justify-between">
               <span className="grid size-11 place-items-center rounded-[14px] bg-[#0A4C86] text-white">
                 <Icon size={20} aria-hidden />
               </span>
-              <span className="font-display text-[28px] leading-none font-semibold text-white/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-display text-[28px] leading-none font-semibold text-[#0F4C81]/25 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
             </div>
             <h3 className="t-h3 mt-4">{title}</h3>
             <p className="mt-1 text-[14px] leading-relaxed text-muted">{body}</p>

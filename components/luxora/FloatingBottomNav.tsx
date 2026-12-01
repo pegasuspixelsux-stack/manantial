@@ -31,9 +31,9 @@ export function FloatingBottomNav({ value, onChange, glass = false }: Props) {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] px-2 pb-[calc(env(safe-area-inset-bottom)+8px)] sm:px-4 sm:pb-[calc(env(safe-area-inset-bottom)+12px)] lg:top-1.5 lg:bottom-auto lg:max-w-[460px] lg:pb-0"
     >
       <ul
-        className={`[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] pointer-events-auto flex h-[64px] items-stretch gap-1 rounded-[26px] border border-white/40 bg-[rgba(30,70,110,0.45)] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_12px_32px_-18px_rgba(5,25,50,0.5)] backdrop-blur-xl backdrop-saturate-[1.6] lg:h-[58px] ${
+        className={`pointer-events-auto flex h-[64px] items-stretch gap-1 rounded-[26px] border border-[#DCE7F2] bg-[rgba(255,255,255,0.94)] p-1.5 shadow-[0_12px_32px_-16px_rgba(11,37,69,0.3)] backdrop-blur-xl lg:h-[58px] ${
           glass
-            ? "lg:border-white/40 lg:bg-white/20 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_12px_32px_-18px_rgba(10,30,60,0.45)] lg:backdrop-blur-md lg:backdrop-saturate-[1.6]"
+            ? ""
             : ""
         }`}
       >
@@ -46,14 +46,14 @@ export function FloatingBottomNav({ value, onChange, glass = false }: Props) {
                 onClick={() => onChange(id)}
                 aria-current={active ? "page" : undefined}
                 className={`press relative flex w-full flex-col items-center justify-center gap-[3px] rounded-[20px] transition-colors duration-200 ${
-                  active ? "text-accent" : "text-muted"
-                } ${glass ? (active ? "lg:text-white" : "lg:text-white/85 lg:hover:text-white") + " lg:[text-shadow:0_1px_6px_rgba(10,30,60,0.35)]" : ""}`}
+                  active ? "text-[#0F4C81]" : "text-[#4A6583] hover:text-[#0F4C81]"
+                }`}
               >
                 {active && (
                   <motion.span
                     layoutId="tab-indicator"
                     aria-hidden
-                    className={`absolute inset-0 rounded-[20px] bg-white/20 ${glass ? "lg:bg-white/25 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]" : ""}`}
+                    className="absolute inset-0 rounded-[20px] bg-[#E6F0FA]"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                   />
                 )}

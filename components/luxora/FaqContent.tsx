@@ -39,7 +39,7 @@ export function FaqContent() {
     <ul className="flex flex-col gap-2">
       {FAQS.map(({ q, a }) => (
         <li key={q}>
-          <details className="group rounded-[18px] bg-white/10 ring-1 ring-white/25">
+          <details className="group rounded-[18px] bg-[#F4F8FC] ring-1 ring-[#DCE7F2]">
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-ink">{q}</span>
               <ChevronDown size={18} aria-hidden className="shrink-0 text-muted transition-transform duration-200 group-open:rotate-180" />

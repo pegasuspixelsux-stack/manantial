@@ -10,7 +10,8 @@ import { useId } from "react";
  * and eyebrow + heading + supporting copy about the plant in the Sierra de las Ánimas.
  */
 /** `className` sets the outer spacing/visibility (the phone collapsible renders it bare). */
-export function AboutPlantSection({ className = "mt-8 sm:mt-16 lg:mt-20", panel = true }: { className?: string; panel?: boolean }) {
+/** `preloadImage`: set where the photo is the largest element above the fold (/about). */
+export function AboutPlantSection({ className = "mt-8 sm:mt-16 lg:mt-20", panel = true, preloadImage = false }: { className?: string; panel?: boolean; preloadImage?: boolean }) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={className}>
@@ -20,6 +21,7 @@ export function AboutPlantSection({ className = "mt-8 sm:mt-16 lg:mt-20", panel 
             src="/hero/planta-bidones.webp"
             alt="Bidones de agua apilados listos para su distribución"
             fill
+            preload={preloadImage}
             sizes="(max-width: 1023px) 100vw, 640px"
             className="object-cover"
           />

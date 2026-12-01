@@ -23,7 +23,7 @@ export function AccountCard({ compact = false }: { compact?: boolean }) {
   if (!user) {
     return (
       <div>
-        <div className={`flex items-center gap-3 ${compact ? "" : "rounded-[18px] bg-white/10 p-4 ring-1 ring-white/25"}`}>
+        <div className={`flex items-center gap-3 ${compact ? "" : "rounded-[18px] bg-[#F4F8FC] p-4 ring-1 ring-[#DCE7F2]"}`}>
           <div className="min-w-0 flex-1">
             <p className="text-[14.5px] font-semibold text-ink">¿Tenés un negocio?</p>
             <p className="text-[13px] leading-snug text-muted">Ingresá a tu cuenta mayorista para hacer pedidos.</p>
@@ -46,7 +46,7 @@ export function AccountCard({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className={`flex items-center gap-3 ${compact ? "" : "rounded-[18px] bg-white/10 p-4 ring-1 ring-white/25"}`}>
+    <div className={`flex items-center gap-3 ${compact ? "" : "rounded-[18px] bg-[#F4F8FC] p-4 ring-1 ring-[#DCE7F2]"}`}>
       <span
         aria-hidden
         className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#2A2A2A] to-ink text-[15px] font-semibold text-white"

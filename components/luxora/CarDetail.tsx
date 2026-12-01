@@ -13,8 +13,8 @@ import { useInventory } from "@/lib/useInventory";
 import { ScheduleVisitSheet, type VisitMode } from "./ScheduleVisitSheet";
 import { VehicleCard } from "./VehicleCard";
 import { Breadcrumb } from "./PageShell";
-import { WaterBackdrop } from "./WaterBackdrop";
 import { BurgerMenu } from "./MenuDrawer";
+import { WaterBackdrop } from "./WaterBackdrop";
 import { FloatingBottomNav, PENDING_TAB_KEY } from "./FloatingBottomNav";
 import { useRouter } from "next/navigation";
 
@@ -49,7 +49,7 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
       <Shell bar={
       <>
         {/* Sticky price + order bar (all sizes). Rendered outside the glass panel: backdrop-filter would trap position:fixed. */}
-        <div className="[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-30 mx-auto max-w-[414px] rounded-[22px] border border-white/40 bg-[rgba(30,70,110,0.55)] p-2 pl-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_12px_32px_-18px_rgba(5,25,50,0.5)] backdrop-blur-xl backdrop-saturate-[1.6] sm:bottom-[calc(env(safe-area-inset-bottom)+84px)] sm:max-w-[430px] lg:inset-x-0 lg:bottom-0 lg:max-w-none lg:rounded-none lg:border-x-0 lg:border-b-0 lg:px-8 lg:py-3">
+        <div className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-30 mx-auto max-w-[414px] rounded-[22px] border border-[#DCE7F2] bg-white p-2 pl-4 shadow-[0_12px_32px_-16px_rgba(11,37,69,0.3)] sm:bottom-[calc(env(safe-area-inset-bottom)+84px)] sm:max-w-[430px] lg:inset-x-0 lg:bottom-0 lg:max-w-none lg:rounded-none lg:border-x-0 lg:border-b-0 lg:px-8 lg:py-3">
           <div className="mx-auto flex max-w-[1440px] items-center gap-4 lg:justify-between">
             <p className="shrink-0">
               <span className="block text-[20px] leading-none font-bold tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</span>
@@ -58,7 +58,7 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
             <button
               type="button"
               onClick={() => setMode(sold ? "similar" : "visit")}
-              className="press h-[52px] flex-1 rounded-[16px] bg-white text-[16px] font-semibold text-[#0A4C86] disabled:bg-[#C7C7CC] lg:max-w-[380px] lg:flex-none lg:px-10"
+              className="press h-[52px] flex-1 rounded-[16px] bg-[#0F4C81] text-[16px] font-semibold text-white disabled:bg-[#C7C7CC] lg:max-w-[380px] lg:flex-none lg:px-10"
             >
               {sold ? "Avisarme cuando haya stock" : "Pedir con entrega"}
             </button>
@@ -89,7 +89,7 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
           </div>
 
           <div className="mt-2 sm:mt-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
-            <div className="lg:sticky lg:top-24 lg:rounded-[24px] lg:bg-white/10 lg:ring-1 lg:ring-white/25 lg:p-6 lg:shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)]">
+            <div className="lg:sticky lg:top-24 lg:rounded-[24px] lg:bg-[#F4F8FC] lg:ring-1 lg:ring-[#DCE7F2] lg:p-6 lg:shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)]">
               <SaleHeader car={car} />
               <div className="mt-6 hidden flex-col gap-2.5 lg:flex">
                 <Actions car={car} sold={sold} onOpen={setMode} secondaryOnly />
@@ -140,7 +140,7 @@ function Shell({ children, bar }: { children: React.ReactNode; bar?: React.React
   return (
     <div className="min-h-dvh">
       <WaterBackdrop />
-      <header className="[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] sticky top-0 z-40 bg-[rgba(30,70,110,0.45)] backdrop-blur-xl backdrop-saturate-[1.6] shadow-[inset_0_-1px_0_rgba(255,255,255,0.3)] text-white">
+      <header className="[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] sticky top-0 z-40 bg-[#0F4C81] text-white shadow-[0_6px_18px_-12px_rgba(11,37,69,0.45)]">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-2 sm:px-6 lg:px-8">
           <Link href="/#catalog" className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
             <ArrowLeft size={18} aria-hidden /> Productos
@@ -169,8 +169,7 @@ function Shell({ children, bar }: { children: React.ReactNode; bar?: React.React
 
 function SaleHeader({ car }: { car: Vehicle }) {
   const tone =
-    // Light tones: the detail sits on dark-tinted glass.
-    car.status === "available" ? "bg-[#a8dcff]/20 text-[#d6efff]" : car.status === "reserved" ? "bg-[#ffd27a]/20 text-[#ffe6b0]" : "bg-[#86efac]/20 text-[#c9f8d8]";
+    car.status === "available" ? "bg-[#0F4C81]/10 text-[#0F4C81]" : car.status === "reserved" ? "bg-[#D98C0F]/12 text-[#8A5500]" : "bg-[#16A34A]/10 text-[#15803D]";
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
@@ -179,7 +178,7 @@ function SaleHeader({ car }: { car: Vehicle }) {
           {VEHICLE_STATUS_LABEL[car.status]}
         </span>
         {car.featured && (
-          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-[#ffd27a]/20 pr-2.5 pl-1.5 text-[12px] font-semibold text-[#ffe6b0]">
+          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-[#F5A524]/12 pr-2.5 pl-1.5 text-[12px] font-semibold text-[#8A5A00]">
             <Star size={14} fill="#F5A524" stroke="#F5A524" aria-hidden /> Destacado
           </span>
         )}

@@ -28,7 +28,7 @@ export function PageShell({
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh">
         <WaterBackdrop />
-        <header className="[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] sticky top-0 z-40 bg-[rgba(30,70,110,0.45)] backdrop-blur-xl backdrop-saturate-[1.6] shadow-[inset_0_-1px_0_rgba(255,255,255,0.3)] text-white">
+        <header className="[--color-ink:#fff] [--color-muted:rgba(255,255,255,0.82)] [--color-accent:#a8dcff] sticky top-0 z-40 bg-[#0F4C81] text-white shadow-[0_6px_18px_-12px_rgba(11,37,69,0.45)]">
           <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-2 sm:px-6 lg:px-8">
             {/* Brand mark is a link, never a heading */}
             <Link href="/" aria-label="Manantial, inicio" className="flex h-11 items-center px-0 text-[19px] font-semibold tracking-[-0.03em] text-ink">
@@ -88,5 +88,5 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
 
 /** White card with the shared hairline border. */
 export function Panel({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-[22px] bg-white/10 ring-1 ring-white/25 ${className}`}>{children}</div>;
+  return <div className={`rounded-[22px] bg-[#F4F8FC] ring-1 ring-[#DCE7F2] ${className}`}>{children}</div>;
 }

@@ -19,7 +19,7 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
 
   return (
     <div className="flex items-center gap-2" role="search">
-      <div className="relative flex h-12 min-w-0 flex-1 items-center rounded-full bg-white/15 ring-1 ring-white/30 transition-shadow duration-200 focus-within:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]">
+      <div className="relative flex h-12 min-w-0 flex-1 items-center rounded-full bg-white ring-1 ring-[#DCE7F2] transition-shadow duration-200 focus-within:shadow-[0_0_0_2px_rgba(0,102,204,0.55)]">
         <Search size={18} strokeWidth={2.25} aria-hidden className="pointer-events-none absolute left-4 text-muted" />
         <input
           ref={inputRef}
@@ -93,7 +93,7 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
       </div>
 
       {columns && onColumnsChange && (
-        <div role="radiogroup" aria-label="Vista de resultados" className="flex h-12 shrink-0 items-center gap-0.5 rounded-full bg-white/15 p-0.5 ring-1 ring-white/30 sm:hidden">
+        <div role="radiogroup" aria-label="Vista de resultados" className="flex h-12 shrink-0 items-center gap-0.5 rounded-full bg-white p-0.5 ring-1 ring-[#DCE7F2] sm:hidden">
           {([
             [1, "1 columna", Square],
             [2, "2 columnas", Grid2x2],
@@ -108,7 +108,7 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
                 aria-label={label}
                 onClick={() => onColumnsChange(n)}
                 className={`press grid size-11 place-items-center rounded-full transition-colors duration-200 ${
-                  active ? "bg-white text-[#0A4C86] shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-muted"
+                  active ? "bg-[#0F4C81] text-white" : "text-[#4A6583]"
                 }`}
               >
                 <Icon size={17} strokeWidth={2.25} aria-hidden />

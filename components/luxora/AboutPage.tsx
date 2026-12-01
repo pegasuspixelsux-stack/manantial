@@ -16,7 +16,7 @@ export function AboutPage() {
       title="Agua mineral natural para tu negocio"
       intro="Manantial envasa agua mineral natural en origen y la vende solo por mayor a restaurantes, hoteles y comercios, desde la botella de 600 ml hasta el bidón de 20 L."
     >
-      <AboutPlantSection className="mb-8 sm:mb-12" panel={false} />
+      <AboutPlantSection className="mb-8 sm:mb-12" panel={false} preloadImage />
       <AboutContent />
     </PageShell>
   );
