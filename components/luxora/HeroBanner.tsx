@@ -5,6 +5,36 @@ import Link from "next/link";
 import { Building2, Star, Truck } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { SlideToBrowse } from "./SlideToBrowse";
+import { useEffect } from "react";
+
+/**
+ * Phones: while the page sits at the very top, finger-scrolling is held so the hero stays put and
+ * the "Ver productos" slider is the way into the catalog. Released for the rest of the visit as soon
+ * as the page moves by any means (slider, bottom-nav "Productos", a link). Not applied when the
+ * visit starts at a section (#hash) or is already scrolled; menus and sheets (role="dialog") keep
+ * scrolling normally.
+ */
+function useHoldHeroScroll() {
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 639px)").matches) return;
+    if (window.location.hash || window.scrollY > 0) return;
+    const onTouchMove = (e: TouchEvent) => {
+      if ((e.target as Element | null)?.closest?.('[role="dialog"]')) return;
+      e.preventDefault();
+    };
+    const release = () => {
+      if (window.scrollY <= 0) return;
+      document.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("scroll", release);
+    };
+    document.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("scroll", release, { passive: true });
+    return () => {
+      document.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("scroll", release);
+    };
+  }, []);
+}
 
 type Props = {
   /** Kept for callers; the delivery line now names the coastal zone instead. */
@@ -31,6 +61,7 @@ const BOTTLES = [
  * Desktop (lg+): full-bleed band — text in the left column, the water shows through on the right.
  */
 export function HeroBanner({ onBrowse }: Props) {
+  useHoldHeroScroll();
   return (
     <section
       aria-labelledby="hero-banner-title"
@@ -49,22 +80,22 @@ export function HeroBanner({ onBrowse }: Props) {
         <div className="flex flex-1 flex-col justify-center p-5 pb-[calc(env(safe-area-inset-bottom)+96px)] sm:h-full sm:pb-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+12px)] sm:grid sm:grid-cols-[1fr_44%] sm:items-center sm:gap-4 sm:p-8 lg:col-span-2 lg:grid-cols-2 lg:gap-6 lg:p-0">
           <div className="relative w-full lg:max-w-[680px] lg:pl-10">
             {SITE.googleReviews && <GoogleRating {...SITE.googleReviews} />}
-            <p className="mt-5 text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:mt-3 sm:text-[12.5px]">Agua mineral natural para empresas</p>
+            <p className="mt-3 text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:mt-3 max-sm:mx-auto max-sm:w-fit sm:text-[12.5px]">Agua mineral natural para empresas</p>
             <h2
               id="hero-banner-title"
-              className="mt-2 font-display text-[30px] leading-[1.12] font-semibold sm:mt-1.5 sm:leading-[1.06] tracking-[-0.035em] [text-shadow:0_2px_18px_rgba(5,30,60,0.35)] sm:text-[34px] lg:text-[46px]"
+              className="mt-2 font-display text-[30px] leading-[1.12] font-semibold max-sm:mx-auto max-sm:w-fit sm:mt-1.5 sm:leading-[1.06] tracking-[-0.035em] [text-shadow:0_2px_18px_rgba(5,30,60,0.35)] sm:text-[34px] lg:text-[46px]"
             >
               Agua pura de manantial,
               <br />
               <span className="text-[#9FE3FF]">directo a tu negocio</span>
             </h2>
-            <p className="mt-4 max-w-[332px] text-[14px] leading-relaxed text-white/90 sm:mt-2.5 sm:text-[13.5px] sm:leading-snug sm:max-w-[342px] sm:text-[15px] lg:mt-4 lg:max-w-[524px] lg:text-[17px]">
+            <p className="mt-3 max-w-[332px] text-[14px] leading-relaxed max-sm:mx-auto max-sm:w-fit text-white/90 sm:mt-2.5 sm:text-[13.5px] sm:leading-snug sm:max-w-[342px] sm:text-[15px] lg:mt-4 lg:max-w-[524px] lg:text-[17px]">
               Abastecemos restaurantes, hoteles y comercios con entregas programadas: botellas de 600 ml y 1 L y bidones de 6 L y 20 L.
             </p>
 
-            {/* Phones/tablets: the four formats spread across the full width under the copy (desktop shows them
-                in the right column). */}
-            <div aria-hidden className="mt-3 flex h-[min(24svh,230px)] w-full items-end justify-between">
+            {/* Phones/tablets: the four formats as a centered group under the copy (desktop shows them in the
+                right column). */}
+            <div aria-hidden className="mt-0 flex h-[min(26svh,250px)] w-full items-end justify-center gap-[22px]">
               {BOTTLES.map((b) => (
                 <div key={b.src} className={`relative ${b.height} ${b.aspect}`}>
                   <Image src={b.src} alt="" fill sizes="140px" className="object-contain drop-shadow-[0_12px_14px_rgba(5,30,60,0.45)]" />
@@ -72,17 +103,17 @@ export function HeroBanner({ onBrowse }: Props) {
               ))}
             </div>
 
-            <div className="mt-5 flex w-full flex-col gap-3 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
+            <div className="mt-6 flex w-full flex-col gap-2 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
               <Link
                 href="/login"
-                className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F4C81] px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors hover:bg-[#0c3f6b] lg:text-[15px]"
+                className="press flex h-16 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F4C81] sm:h-12 px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors hover:bg-[#0c3f6b] lg:text-[15px]"
               >
                 <Building2 size={16} strokeWidth={2.25} aria-hidden />
                 Acceso mayorista
               </Link>
               <SlideToBrowse label="Ver productos" onComplete={onBrowse} className="lg:w-[260px]" />
             </div>
-            <p className="mt-5 flex items-start gap-1.5 text-[12.5px] leading-snug font-medium text-white/90 sm:mt-3 sm:items-center sm:text-[12px] lg:text-[14px] lg:font-semibold">
+            <p className="mt-3 flex items-start gap-1.5 text-[12.5px] max-sm:mx-auto max-sm:w-fit leading-snug font-medium text-white/90 sm:mt-3 sm:items-center sm:text-[12px] lg:text-[14px] lg:font-semibold">
               <Truck size={14} strokeWidth={2.25} aria-hidden className="mt-0.5 shrink-0 sm:mt-0" />
               Venta mayorista en la costa: Montevideo, Canelones, Maldonado y Rocha
             </p>
@@ -111,7 +142,7 @@ function GoogleRating({ rating, count, url }: { rating: number; count: number; u
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Calificación ${score} de 5 en Google, ${count} reseñas`}
-      className="press inline-flex items-center gap-2 min-h-8 rounded-full bg-white/15 py-1 pr-3 pl-1.5 text-[12px] font-semibold text-white/90 ring-1 ring-white/25 backdrop-blur-sm lg:text-[13px]"
+      className="press inline-flex items-center gap-2 min-h-8 rounded-full bg-white/15 max-sm:mx-auto max-sm:flex max-sm:w-fit py-1 pr-3 pl-1.5 text-[12px] font-semibold text-white/90 ring-1 ring-white/25 backdrop-blur-sm lg:text-[13px]"
     >
       <span aria-hidden className="grid size-5 place-items-center rounded-full bg-white">
       <svg viewBox="0 0 48 48" className="size-3.5">

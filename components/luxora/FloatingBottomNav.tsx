@@ -31,7 +31,7 @@ export function FloatingBottomNav({ value, onChange, glass = false }: Props) {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] px-2 pb-[calc(env(safe-area-inset-bottom)+8px)] sm:px-4 sm:pb-[calc(env(safe-area-inset-bottom)+12px)] lg:top-1.5 lg:bottom-auto lg:max-w-[460px] lg:pb-0"
     >
       <ul
-        className={`pointer-events-auto flex h-[64px] items-stretch gap-1 rounded-[26px] border border-[#DCE7F2] bg-[rgba(255,255,255,0.94)] p-1.5 shadow-[0_12px_32px_-16px_rgba(11,37,69,0.3)] backdrop-blur-xl lg:h-[58px] ${
+        className={`pointer-events-auto flex h-[64px] items-stretch gap-1 rounded-full border border-[#DCE7F2] bg-[rgba(255,255,255,0.94)] p-1.5 shadow-[0_12px_32px_-16px_rgba(11,37,69,0.3)] backdrop-blur-xl lg:h-[58px] ${
           glass
             ? ""
             : ""
@@ -45,7 +45,7 @@ export function FloatingBottomNav({ value, onChange, glass = false }: Props) {
                 type="button"
                 onClick={() => onChange(id)}
                 aria-current={active ? "page" : undefined}
-                className={`press relative flex w-full flex-col items-center justify-center gap-[3px] rounded-[20px] transition-colors duration-200 ${
+                className={`press relative flex w-full flex-col items-center justify-center gap-[3px] rounded-full transition-colors duration-200 ${
                   active ? "text-[#0F4C81]" : "text-[#4A6583] hover:text-[#0F4C81]"
                 }`}
               >
@@ -53,7 +53,7 @@ export function FloatingBottomNav({ value, onChange, glass = false }: Props) {
                   <motion.span
                     layoutId="tab-indicator"
                     aria-hidden
-                    className="absolute inset-0 rounded-[20px] bg-[#E6F0FA]"
+                    className="absolute inset-0 rounded-full bg-[#E6F0FA]"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                   />
                 )}
