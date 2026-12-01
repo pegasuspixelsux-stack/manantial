@@ -3,25 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import {
-  Calendar,
-  Car,
-  ChevronDown,
-  LayoutDashboard,
-  LogOut,
-  MapPin,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings,
-  SlidersHorizontal,
-  Store,
-  UserCog,
-  UserRound,
-  Users,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, MapPin, Menu, PanelLeftClose, PanelLeftOpen, Settings, SlidersHorizontal, Store, UserCog, UserRound, Users, X, type LucideIcon, Droplets, ChartColumn, Truck } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DealerProvider, useDealer } from "./DealerProvider";
 import { Avatar } from "./ui";
@@ -30,10 +12,11 @@ const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 export const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard", label: "Panel", icon: LayoutDashboard },
-  { href: "/dashboard/inventory", label: "Inventario", icon: Car },
-  { href: "/dashboard/leads", label: "Embudo de ventas", icon: Users },
-  { href: "/dashboard/appointments", label: "Visitas", icon: Calendar },
-  { href: "/dashboard/locations", label: "Ubicaciones", icon: MapPin },
+  { href: "/dashboard/leads", label: "Pedidos", icon: Users },
+  { href: "/dashboard/inventory", label: "Productos", icon: Droplets },
+  { href: "/dashboard/repartidores", label: "Repartidores", icon: Truck },
+  { href: "/dashboard/reportes", label: "Reportes", icon: ChartColumn },
+  { href: "/dashboard/locations", label: "Zonas", icon: MapPin },
   { href: "/dashboard/users", label: "Usuarios", icon: UserCog },
   { href: "/dashboard/settings", label: "Configuración", icon: Settings },
 ];
@@ -127,7 +110,7 @@ function SidebarContent({
       <div className={`flex h-16 shrink-0 items-center border-b border-black/[0.06] ${collapsed ? "justify-center" : "justify-between pr-2 pl-5"}`}>
         {!collapsed && (
           <Link href="/dashboard" className="-ml-1 flex h-11 items-center gap-1.5 rounded-[8px] px-1">
-            <span className="text-[17px] font-extrabold tracking-[0.08em]">LUXORA</span>
+            <span className="text-[17px] font-semibold tracking-[-0.03em]">Manantial</span>
             <span className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">Panel</span>
           </Link>
         )}

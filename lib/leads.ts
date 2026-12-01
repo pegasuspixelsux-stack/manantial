@@ -26,42 +26,52 @@ export const LEAD_STAGES: LeadStage[] = [
   "closed_lost",
 ];
 
+/**
+ * Orders flow in 4 steps: Nuevo → Confirmado → En entrega → Completado. The stored stage keys are
+ * unchanged (existing records stay valid); older intermediate stages fold into those 4 steps.
+ */
 export const STAGE_LABEL: Record<LeadStage, string> = {
-  new_lead: "Nuevo pedido",
-  contacted: "Contactado",
-  visit_scheduled: "Entrega agendada",
-  visited: "En reparto",
-  negotiation: "Pago pendiente",
-  closed_won: "Cerrado – Entregado",
-  closed_lost: "Cerrado – Perdido",
+  new_lead: "Nuevo",
+  contacted: "Confirmado",
+  visit_scheduled: "Confirmado · entrega agendada",
+  visited: "En entrega",
+  negotiation: "En entrega · pago pendiente",
+  closed_won: "Completado",
+  closed_lost: "Cancelado",
 };
+
+/** Stages offered when changing an order's stage by hand. */
+export const SELECTABLE_STAGES: LeadStage[] = ["new_lead", "contacted", "visited", "closed_won", "closed_lost"];
 
 export const STAGE_STEP: Record<LeadStage, number> = {
   new_lead: 1,
   contacted: 2,
-  visit_scheduled: 3,
-  visited: 4,
-  negotiation: 5,
-  closed_won: 6,
-  closed_lost: 6,
+  visit_scheduled: 2,
+  visited: 3,
+  negotiation: 3,
+  closed_won: 4,
+  closed_lost: 4,
 };
 
-/** The 6 pipeline columns (step 6 holds both closed outcomes). */
+/** The 4 order columns (Completados also holds cancelled orders, labelled as such). */
 export const PIPELINE_COLUMNS: { step: number; label: string; stages: LeadStage[]; color: string }[] = [
-  { step: 1, label: "Nuevo pedido", stages: ["new_lead"], color: "#D98C0F" },
-  { step: 2, label: "Contactado", stages: ["contacted"], color: "#2563EB" },
-  { step: 3, label: "Entrega agendada", stages: ["visit_scheduled"], color: "#7C3AED" },
-  { step: 4, label: "En reparto", stages: ["visited"], color: "#0891B2" },
-  { step: 5, label: "Pago pendiente", stages: ["negotiation"], color: "#070603" },
-  { step: 6, label: "Cerrado", stages: ["closed_won", "closed_lost"], color: "#16A34A" },
+  { step: 1, label: "Nuevos", stages: ["new_lead"], color: "#D98C0F" },
+  { step: 2, label: "Confirmados", stages: ["contacted", "visit_scheduled"], color: "#2563EB" },
+  { step: 3, label: "En entrega", stages: ["visited", "negotiation"], color: "#0891B2" },
+  { step: 4, label: "Completados", stages: ["closed_won", "closed_lost"], color: "#16A34A" },
 ];
 
 export const isClosed = (s: LeadStage) => s === "closed_won" || s === "closed_lost";
 
 export function nextStage(s: LeadStage): LeadStage | null {
-  const order: LeadStage[] = ["new_lead", "contacted", "visit_scheduled", "visited", "negotiation", "closed_won"];
-  const i = order.indexOf(s);
-  return i >= 0 && i < order.length - 1 ? order[i + 1] : null;
+  const next: Partial<Record<LeadStage, LeadStage>> = {
+    new_lead: "contacted",
+    contacted: "visited",
+    visit_scheduled: "visited",
+    visited: "closed_won",
+    negotiation: "closed_won",
+  };
+  return next[s] ?? null;
 }
 
 export type TimeSlot = "morning" | "afternoon" | "evening";
@@ -92,6 +102,8 @@ export type Lead = {
   appointmentSlot: TimeSlot | null;
   message: string;
   notes: string;
+  /** Assigned driver (a team user with the "driver" role); null = unassigned */
+  driverId: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -103,6 +115,10 @@ const LAST = ["Rodríguez", "González", "Fernández", "Pérez", "Martínez", "G
 const CYCLE: LeadStage[] = ["contacted", "visit_scheduled", "visited", "negotiation", "closed_won", "contacted", "closed_lost", "visit_scheduled", "new_lead", "negotiation"];
 
 const forSale = SAMPLE_VEHICLES.filter((v) => v.status !== "sold");
+
+/** Sample drivers (see SAMPLE_USERS in components/admin/data.ts). */
+export const SAMPLE_DRIVER_IDS = ["user-009", "user-010", "user-011"];
+const ASSIGNED: LeadStage[] = ["contacted", "visit_scheduled", "visited", "negotiation", "closed_won"];
 
 export const SAMPLE_LEADS: Lead[] = Array.from({ length: 62 }, (_, i) => {
   const first = FIRST[(i * 7) % FIRST.length];
@@ -122,7 +138,9 @@ export const SAMPLE_LEADS: Lead[] = Array.from({ length: 62 }, (_, i) => {
     if (appointmentDate.getDay() === 0) appointmentDate.setDate(appointmentDate.getDate() - 1);
     appointmentDate.setHours(slot.hour, 0, 0, 0);
   }
+  const driverId = ASSIGNED.includes(stage) ? SAMPLE_DRIVER_IDS[i % SAMPLE_DRIVER_IDS.length] : null;
   return {
+    driverId,
     id: `lead-${String(i + 1).padStart(3, "0")}`,
     customerName: `${first} ${last}`,
     // Uruguay (+598 9x xxx xxx) or Argentina (+54 9 11 xxxx-xxxx) mobile formats, matched to the product's market
@@ -178,6 +196,7 @@ export async function createLead(input: NewLeadInput): Promise<void> {
     email: input.email.trim(),
     message: input.message.trim(),
     notes: "",
+    driverId: null,
     vehicleId: input.vehicle?.id ?? "",
     // A subject overrides the title (e.g. "Modelo similar a 2025 Porsche 911 GT3") while keeping the vehicle link.
     vehicleTitle: input.subject ?? (input.vehicle ? vehicleTitle(input.vehicle) : "Consulta general"),
@@ -218,6 +237,7 @@ export function readDemoLeads(): Lead[] {
     })[];
     return raw.map((l) => ({
       ...l,
+      driverId: l.driverId ?? null,
       createdAt: new Date(l.createdAt),
       updatedAt: new Date(l.updatedAt),
       appointmentDate: l.appointmentDate ? new Date(l.appointmentDate) : null,

@@ -79,7 +79,7 @@ export function LeadsPipeline() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar consultas…"
-              aria-label="Buscar consultas por nombre, teléfono, email o auto"
+              aria-label="Buscar pedidos por nombre, teléfono, email o producto"
               className="h-full w-full min-w-0 bg-transparent pr-3 pl-9 text-[15px] outline-none placeholder:text-muted focus-visible:outline-none"
             />
           </label>

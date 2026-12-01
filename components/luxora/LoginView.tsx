@@ -48,18 +48,18 @@ export function LoginView() {
                 Volver al sitio
               </Link>
               <p className="text-[12px] font-semibold tracking-[0.16em] text-white/75 uppercase sm:text-[13px]">
-                Manantial · Acceso mayorista
+                Manantial · Administración
               </p>
               <h2
                 id="login-hero"
                 className="mt-2 text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[44px] lg:text-[56px]"
               >
-                Tu agua, siempre
+                Panel de
                 <br />
-                <span className="text-[#9FE3FF]">a tiempo.</span>
+                <span className="text-[#9FE3FF]">administración.</span>
               </h2>
               <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-white/85 max-sm:hidden sm:text-[17px]">
-                Pedidos mayoristas para restaurantes, hoteles y comercios: repetí tu pedido, programá entregas y seguí cada envío desde un solo lugar.
+                Pedidos, repartidores, productos y reportes de Manantial. Solo para el equipo; los clientes mayoristas ingresan desde “Acceso mayorista” en el sitio.
               </p>
               <ul className="mt-6 hidden flex-wrap gap-2 sm:flex">
                 {PROMISES.map(({ icon: Icon, label }) => (
@@ -129,8 +129,9 @@ function AuthCard({ mode, onModeChange, bare = false, sheetOnPhones = false }: {
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     if (isSignup && !name) next.name = "Ingresá tu nombre completo.";
-    if (!email) next.email = "Ingresá tu email.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Ingresá un email válido.";
+    if (!email) next.email = "Ingresá tu usuario.";
+    // Sign-up still needs a real email; signing in accepts a username (demo) or the email.
+    else if (isSignup && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Ingresá un email válido.";
     if (!password) next.password = "Ingresá tu contraseña.";
     else if (isSignup && password.length < 8) next.password = "Usá al menos 8 caracteres.";
     return next;
@@ -216,14 +217,15 @@ function AuthCard({ mode, onModeChange, bare = false, sheetOnPhones = false }: {
           )}
         </AnimatePresence>
 
-        <Field id={ids.email} label="Email" error={errors.email}>
+        <Field id={ids.email} label={isSignup ? "Email" : "Usuario"} error={errors.email}>
           <input
             id={ids.email}
             name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="vos@ejemplo.com"
+            type={isSignup ? "email" : "text"}
+            inputMode={isSignup ? "email" : "text"}
+            autoComplete={isSignup ? "email" : "username"}
+            autoCapitalize="none"
+            placeholder={isSignup ? "vos@ejemplo.com" : "admin"}
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? `${ids.email}-error` : undefined}
             className={inputClass(!!errors.email)}

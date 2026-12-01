@@ -272,7 +272,7 @@ function LocationDialog({
                 type="button"
                 onClick={() => setConfirmDelete(true)}
                 disabled={carCount > 0}
-                title={carCount > 0 ? "Mové o vendé los autos de esta ubicación antes de eliminarla" : undefined}
+                title={carCount > 0 ? "Mové o despublicá los productos de esta zona antes de eliminarla" : undefined}
                 className="press flex h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-[#D70015] hover:bg-[#D70015]/[0.06] disabled:text-muted disabled:hover:bg-transparent"
               >
                 <Trash2 size={16} aria-hidden /> Eliminar

@@ -32,7 +32,7 @@ function fromFirebase(u: User): AuthUser {
 
 /** Demo sign-in (no credentials). Temporary — remove once real accounts exist. */
 export function signInDemo() {
-  startSession({ name: "Admin Demo", email: "demo@luxora.app", role: ROLE }, false);
+  startSession({ name: "Admin Demo", email: "demo@ejemplo.com", role: ROLE }, false);
 }
 
 export async function signInWithEmail(email: string, password: string, remember: boolean) {

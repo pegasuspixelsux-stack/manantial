@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
       { source: "/productos", destination: "/#catalog", permanent: false },
       // Contact lives on the homepage too (section below the products; phones use the "Contacto" collapsible).
       { source: "/contact", destination: "/#contacto-form", permanent: false },
+      // The deliveries page became "Repartidores".
+      { source: "/dashboard/appointments", destination: "/dashboard/repartidores", permanent: false },
       { source: "/financing", destination: "/calculadora", permanent: true },
       { source: "/abono", destination: "/calculadora", permanent: true },
     ];

@@ -11,6 +11,7 @@ const ROLE_BADGE: Record<UserRole, string> = {
   owner: "bg-ink text-white",
   admin: "bg-[#2563EB]/10 text-[#1D4ED8]",
   sales: "bg-[#16A34A]/10 text-[#15803D]",
+  driver: "bg-[#0891B2]/10 text-[#0E7490]",
   viewer: "bg-black/[0.06] text-muted",
 };
 
@@ -241,13 +242,13 @@ function InvitePanel({ onClose }: { onClose: () => void }) {
           </label>
           <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
             Email
-            <input name="email" type="email" inputMode="email" autoComplete="off" placeholder="lucia@luxora.app" className={field} />
+            <input name="email" type="email" inputMode="email" autoComplete="off" placeholder="lucia@turestaurante.com" className={field} />
           </label>
 
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-semibold">Rol</legend>
             <div role="radiogroup" className="flex flex-col gap-1">
-              {(["admin", "sales", "viewer"] as const).map((r) => (
+              {(["admin", "sales", "driver", "viewer"] as const).map((r) => (
                 <button
                   key={r}
                   type="button"

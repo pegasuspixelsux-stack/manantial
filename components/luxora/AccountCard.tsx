@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, LayoutDashboard, LogIn, UserRound } from "lucide-react";
 import { useSessionUser } from "@/lib/useSession";
+import { openCustomerLogin, signOutCustomer, useCustomer } from "@/lib/customerSession";
 
 function initials(name: string) {
   return name
@@ -19,6 +20,21 @@ function initials(name: string) {
  */
 export function AccountCard({ compact = false }: { compact?: boolean }) {
   const user = useSessionUser();
+  const customer = useCustomer();
+
+  if (!user && customer) {
+    return (
+      <div className={`flex items-center gap-3 ${compact ? "" : "rounded-[18px] bg-[#F4F8FC] p-4 ring-1 ring-[#DCE7F2]"}`}>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14.5px] font-semibold text-ink">Hola, {customer.name}</p>
+          <p className="truncate text-[13px] text-muted">{customer.business}</p>
+        </div>
+        <button type="button" onClick={signOutCustomer} className="press flex h-11 shrink-0 items-center rounded-full bg-[#E6F0FA] px-4 text-[14px] font-semibold text-[#0F4C81]">
+          Cerrar sesión
+        </button>
+      </div>
+    );
+  }
 
   if (!user) {
     return (
@@ -28,12 +44,13 @@ export function AccountCard({ compact = false }: { compact?: boolean }) {
             <p className="text-[14.5px] font-semibold text-ink">¿Tenés un negocio?</p>
             <p className="text-[13px] leading-snug text-muted">Ingresá a tu cuenta mayorista para hacer pedidos.</p>
           </div>
-          <Link
-            href="/login"
+          <button
+            type="button"
+            onClick={openCustomerLogin}
             className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink pr-4 pl-3.5 text-[14px] font-semibold text-white"
           >
             <LogIn size={16} aria-hidden /> Ingresar
-          </Link>
+          </button>
         </div>
         <p className="mt-2 px-1 text-[13.5px] text-muted">
           ¿Cuenta nueva?{" "}

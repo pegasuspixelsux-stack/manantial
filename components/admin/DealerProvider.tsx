@@ -49,6 +49,8 @@ type DealerContext = {
   deleteVehicle: (id: string) => Promise<void>;
   setLeadStage: (id: string, stage: LeadStage) => Promise<void>;
   setLeadNotes: (id: string, notes: string) => Promise<void>;
+  /** Assign an order to a driver (null = unassign). */
+  assignDriver: (id: string, driverId: string | null) => Promise<void>;
   inviteUser: (u: Pick<TeamUser, "name" | "email" | "role">) => Promise<void>;
 };
 
@@ -84,6 +86,7 @@ function toLead(id: string, d: DocumentData): Lead {
     appointmentSlot: d.appointmentSlot ?? null,
     message: str(d.message),
     notes: str(d.notes),
+    driverId: typeof d.driverId === "string" && d.driverId ? d.driverId : null,
     createdAt: toDate(d.createdAt),
     updatedAt: toDate(d.updatedAt ?? d.createdAt),
   };
@@ -239,21 +242,25 @@ export function DealerProvider({ children }: { children: ReactNode }) {
 
   const setLeadStage = useCallback(
     async (id: string, stage: LeadStage) => {
-      const lead = (live ? leads : demoLeads)?.find((l) => l.id === id);
+      // Water orders: completing a delivery doesn't change product stock (that was car-dealer logic).
       if (!live) {
         setDemoLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage, updatedAt: new Date() } : l)));
-        if (stage === "closed_won" && lead?.vehicleId)
-          updateDemoVehicles((prev) => prev.map((v) => (v.id === lead.vehicleId ? { ...v, status: "sold" } : v)));
         return;
       }
-      const db = firestore();
-      const batch = writeBatch(db);
-      batch.update(doc(db, "leads", id), { stage, updatedAt: serverTimestamp() });
-      // Closing a deal marks the vehicle sold.
-      if (stage === "closed_won" && lead?.vehicleId) batch.update(doc(db, "vehicles", lead.vehicleId), { status: "sold" });
-      await batch.commit();
+      await updateDoc(doc(firestore(), "leads", id), { stage, updatedAt: serverTimestamp() });
     },
-    [live, leads, demoLeads],
+    [live],
+  );
+
+  const assignDriver = useCallback(
+    async (id: string, driverId: string | null) => {
+      if (!live) {
+        setDemoLeads((prev) => prev.map((l) => (l.id === id ? { ...l, driverId, updatedAt: new Date() } : l)));
+        return;
+      }
+      await updateDoc(doc(firestore(), "leads", id), { driverId, updatedAt: serverTimestamp() });
+    },
+    [live],
   );
 
   const setLeadNotes = useCallback(
@@ -288,7 +295,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const value = useMemo<DealerContext>(() => {
-    const actions = { signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setVehiclePublished, deleteVehicle, setLeadStage, setLeadNotes, inviteUser };
+    const actions = { signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setVehiclePublished, deleteVehicle, setLeadStage, setLeadNotes, assignDriver, inviteUser };
     if (!live) {
       return {
         user: user ?? null,
@@ -313,7 +320,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
       now: new Date(),
       ...actions,
     };
-  }, [live, user, vehicles, leads, users, demoVehicles, demoLeads, demoUsers, error, signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setVehiclePublished, deleteVehicle, setLeadStage, setLeadNotes, inviteUser]);
+  }, [live, user, vehicles, leads, users, demoVehicles, demoLeads, demoUsers, error, signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setVehiclePublished, deleteVehicle, setLeadStage, setLeadNotes, assignDriver, inviteUser]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

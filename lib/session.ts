@@ -15,7 +15,7 @@ export type Session = {
   role: string;
 };
 
-export const DEMO_CREDENTIALS = { email: "demo@luxora.app", password: "luxora-demo" };
+export const DEMO_CREDENTIALS = { email: "demo@ejemplo.com", password: "manantial-demo" };
 
 export function encodeSession(s: Session) {
   return encodeURIComponent(JSON.stringify(s));

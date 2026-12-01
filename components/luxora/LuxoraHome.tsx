@@ -25,10 +25,11 @@ import { FloatingBottomNav, PENDING_TAB_KEY, TABS, type Tab } from "./FloatingBo
 import { LocationSheet, NOTIFICATIONS, NotificationsSheet } from "./HeaderSheets";
 import { SearchFilterBar } from "./SearchFilterBar";
 import { TopHeader } from "./TopHeader";
-import { AccountCard } from "./AccountCard";
 import { SITE_LINKS } from "./MenuDrawer";
 import Link from "next/link";
 import { useInventory } from "@/lib/useInventory";
+import { OPEN_CUSTOMER_LOGIN_EVENT, openCustomerLogin, signOutCustomer, useCustomer } from "@/lib/customerSession";
+import { useSessionUser } from "@/lib/useSession";
 import { isListed, type Vehicle } from "@/lib/inventory";
 import { DEFAULT_LOCATION } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
@@ -54,6 +55,13 @@ type OpenSheet = "filters" | "location" | "notifications" | null;
 
 export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } = {}) {
   const [tab, setTab] = useState<Tab>("home");
+  const customer = useCustomer();
+  // "Ingresar" (footer, menu, Perfil) while on another tab: return to the main tab so the hero can open the login.
+  useEffect(() => {
+    const toHome = () => setTab("home");
+    window.addEventListener(OPEN_CUSTOMER_LOGIN_EVENT, toHome);
+    return () => window.removeEventListener(OPEN_CUSTOMER_LOGIN_EVENT, toHome);
+  }, []);
   /** "Productos" scrolls to the catalog section (there is no separate catalog page); the other tabs switch panels. */
   const selectTab = (t: Tab) => {
     if (t === "products") {
@@ -169,7 +177,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
               {tab === "home" ? (
                 <>
                   {/* Full-width hero: headline + 3-size bottle showcase */}
-                  <HeroBanner />
+                  <HeroBanner onCustomerSignedIn={() => requestAnimationFrame(scrollToCatalogSearch)} />
 
                   {/*
                     Phone: wrapper is display:contents so the search bar's sticky containing block is <main>,
@@ -194,6 +202,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                   </div>
 
                   <section id="catalog" aria-labelledby="results-title" className="glass mt-2 scroll-mt-2 rounded-[22px] p-2.5 sm:mt-4 sm:scroll-mt-4 sm:rounded-[28px] sm:p-5 lg:scroll-mt-24">
+                    {customer && <CustomerGreeting name={customer.name} business={customer.business} />}
                     <div className="mb-2 flex items-baseline justify-between sm:mb-4">
                       <h2 id="results-title" className="t-h2">
                         {category === ALL_CARS ? "Productos" : `Presentación ${category}`}
@@ -302,15 +311,66 @@ function scrollToResults() {
   });
 }
 
+/** Greeting above the catalog for a signed-in wholesale customer. */
+function CustomerGreeting({ name, business }: { name: string; business: string }) {
+  return (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-[#E6F0FA] px-4 py-3 sm:mb-5">
+      <p className="text-[14.5px] text-ink">
+        <strong className="font-semibold">Hola, {name}.</strong> <span className="text-muted">Catálogo mayorista de {business}.</span>
+      </p>
+      <button type="button" onClick={signOutCustomer} className="press min-h-11 text-[13.5px] font-semibold text-[#0F4C81] underline-offset-4 hover:underline">
+        Cerrar sesión
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Perfil, by who is signed in: an admin gets the panel; a wholesale customer their account;
+ * nobody, the two separate entrances (Acceso mayorista / Administración).
+ */
 function ProfileTab() {
+  const admin = useSessionUser();
+  const customer = useCustomer();
+  const button = "press flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold";
   return (
     <section aria-labelledby="profile-title" className="glass mt-2 rounded-[22px] p-4 sm:mt-8 sm:rounded-[28px] sm:p-8">
       <h1 id="profile-title" className="t-h1-page">Perfil</h1>
-      <p className="mt-1 text-[14.5px] text-muted">Tu cuenta y accesos rápidos.</p>
-      <div className="mt-2 max-w-[560px] sm:mt-5">
-        <AccountCard />
-      </div>
-      <nav aria-label="Accesos rápidos" className="mt-2 max-w-[560px] sm:mt-4">
+      {admin ? (
+        <>
+          <p className="mt-1 text-[14.5px] text-muted">Sesión de administración: {admin.name}.</p>
+          <Link href="/dashboard" className={`${button} mt-4 max-w-[320px] bg-[#0F4C81] text-white`}>
+            Ir al panel <ChevronRight size={18} aria-hidden />
+          </Link>
+        </>
+      ) : customer ? (
+        <>
+          <p className="mt-1 text-[14.5px] text-muted">
+            {customer.name} · {customer.business}
+          </p>
+          <div className="mt-4 flex max-w-[420px] flex-col gap-2 sm:flex-row">
+            <Link href="/#catalog" className={`${button} flex-1 bg-[#0F4C81] text-white`}>
+              Ver mi catálogo
+            </Link>
+            <button type="button" onClick={signOutCustomer} className={`${button} flex-1 bg-[#E6F0FA] text-[#0F4C81]`}>
+              Cerrar sesión
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="mt-1 text-[14.5px] text-muted">Elegí cómo querés ingresar.</p>
+          <div className="mt-4 flex max-w-[420px] flex-col gap-2">
+            <button type="button" onClick={openCustomerLogin} className={`${button} bg-[#0F4C81] text-white`}>
+              Acceso mayorista
+            </button>
+            <Link href="/login" className={`${button} bg-[#E6F0FA] text-[#0F4C81]`}>
+              Ingreso administración
+            </Link>
+          </div>
+        </>
+      )}
+      <nav aria-label="Accesos rápidos" className="mt-6 max-w-[560px]">
         <ul className="overflow-hidden rounded-[18px] bg-[#F4F8FC] ring-1 ring-[#DCE7F2]">
           {SITE_LINKS.map(({ href, label, description, icon: Icon }) => (
             <li key={href} className="border-t border-black/[0.05] first:border-t-0">

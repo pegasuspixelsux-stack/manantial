@@ -15,6 +15,7 @@ export {
   STAGE_LABEL,
   STAGE_STEP,
   LEAD_STAGES,
+  SELECTABLE_STAGES,
   PIPELINE_COLUMNS,
   nextStage,
   isClosed,
@@ -26,7 +27,7 @@ export {
 const HOUR = 3_600_000;
 
 // ── Team users ───────────────────────────────────────────────────────────────
-export type UserRole = "owner" | "admin" | "sales" | "viewer";
+export type UserRole = "owner" | "admin" | "sales" | "driver" | "viewer";
 export type UserStatus = "active" | "invited";
 
 export type TeamUser = {
@@ -45,6 +46,7 @@ export const ROLE_LABEL: Record<UserRole, string> = {
   owner: "Dueño",
   admin: "Administrador",
   sales: "Ventas",
+  driver: "Repartidor",
   viewer: "Solo lectura",
 };
 
@@ -52,6 +54,7 @@ export const ROLE_DESCRIPTION: Record<UserRole, string> = {
   owner: "Acceso total, facturación y equipo",
   admin: "Gestiona inventario, consultas y equipo",
   sales: "Gestiona consultas y visitas",
+  driver: "Ve sus entregas asignadas",
   viewer: "Acceso de solo lectura",
 };
 
@@ -66,7 +69,7 @@ const user = (
 ): TeamUser => ({
   id: `user-${String(n).padStart(3, "0")}`,
   name,
-  email: name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, ".") + "@luxora.app",
+  email: name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, ".") + "@ejemplo.com",
   role,
   status,
   photoUrl: null,
@@ -83,6 +86,9 @@ export const SAMPLE_USERS: TeamUser[] = [
   user(6, "Mariana Vidal", "viewer", "active", 170, 90),
   user(7, "Bruno Herrera", "sales", "invited", null, 2),
   user(8, "Victoria Ortiz", "admin", "invited", null, 1),
+  user(9, "Rodrigo Pereira", "driver", "active", 0.5, 200),
+  user(10, "Gabriel Núñez", "driver", "active", 2, 150),
+  user(11, "Emiliano Cabrera", "driver", "active", 5, 60),
 ];
 
 // ── Derived metrics ─────────────────────────────────────────────────────────

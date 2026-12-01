@@ -6,7 +6,8 @@ import { SITE } from "@/lib/site";
 import { SlideToBrowse } from "./SlideToBrowse";
 import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
-import { WholesaleLogin } from "./LoginView";
+import { CustomerLogin } from "./CustomerLogin";
+import { OPEN_CUSTOMER_LOGIN_EVENT, PENDING_CUSTOMER_LOGIN_KEY } from "@/lib/customerSession";
 
 /**
  * Phones: while the page sits at the very top, finger-scrolling is held so the hero stays put and
@@ -55,10 +56,25 @@ const BOTTLES = [
  * Tablet: 2:1 card — text left.
  * Desktop (lg+): full-bleed band — text in the left column, the water shows through on the right.
  */
-export function HeroBanner() {
+/** `onCustomerSignedIn`: after a wholesale customer signs in (the page then shows their catalog). */
+export function HeroBanner({ onCustomerSignedIn }: { onCustomerSignedIn?: () => void } = {}) {
   useHoldHeroScroll();
   // "Acceso mayorista": the wholesale login slides up over the hero (sized to its content, max 85dvh) instead of leaving the page.
   const [loginOpen, setLoginOpen] = useState(false);
+  // Opened from the footer / menu / Perfil ("Ingresar") or a /?acceso=mayorista link.
+  useEffect(() => {
+    const open = () => {
+      sessionStorage.removeItem(PENDING_CUSTOMER_LOGIN_KEY);
+      setLoginOpen(true);
+    };
+    if (sessionStorage.getItem(PENDING_CUSTOMER_LOGIN_KEY)) open();
+    if (new URLSearchParams(window.location.search).get("acceso") === "mayorista") {
+      open();
+      history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }
+    window.addEventListener(OPEN_CUSTOMER_LOGIN_EVENT, open);
+    return () => window.removeEventListener(OPEN_CUSTOMER_LOGIN_EVENT, open);
+  }, []);
   return (
   <>
     <section
@@ -128,7 +144,13 @@ export function HeroBanner() {
       </div>
     </section>
     <Sheet open={loginOpen} onClose={() => setLoginOpen(false)} title="Acceso mayorista" hideTitle maxHeightClass="max-h-[85dvh]">
-      <WholesaleLogin />
+      <CustomerLogin
+        onSignedIn={() => {
+          setLoginOpen(false);
+          onCustomerSignedIn?.();
+        }}
+        onRegister={() => setLoginOpen(false)}
+      />
     </Sheet>
   </>
   );

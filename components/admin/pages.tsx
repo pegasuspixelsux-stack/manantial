@@ -58,12 +58,12 @@ export function InventoryPage() {
               className="press flex h-11 items-center gap-1.5 rounded-full bg-ink pr-4 pl-3.5 text-[14px] font-semibold text-white"
             >
               <Plus size={17} strokeWidth={2.5} aria-hidden />
-              Agregar auto
+              Agregar producto
             </button>
           </div>
         </div>
         <VehiclesTable
-          caption="Autos a la venta, más nuevos primero"
+          caption="Productos publicados, más nuevos primero"
           vehicles={shown}
           now={now}
           loading={state === "loading"}
@@ -134,9 +134,9 @@ export function AppointmentsPage() {
   return (
     <div className="grid grid-cols-1 gap-4">
       <Card className="min-w-0 pb-2">
-        <CardHeader id="upcoming" title={`Próximas visitas al showroom · ${upcoming.length}`} />
+        <CardHeader id="upcoming" title={`Próximas entregas · ${upcoming.length}`} />
         {upcoming.length === 0 ? (
-          <p className="px-5 pb-6 text-[14px] text-muted">No hay visitas agendadas. Las visitas que se agendan en el sitio aparecen acá.</p>
+          <p className="px-5 pb-6 text-[14px] text-muted">No hay entregas agendadas. Los pedidos que se agendan en el sitio aparecen acá.</p>
         ) : (
           [...groups].map(([day, items]) => (
             <section key={day} aria-label={day}>
@@ -216,7 +216,7 @@ export function SettingsPage() {
     try {
       const token = await getIdToken();
       if (!token) throw new Error("Iniciá sesión con Firebase para cambiar tu foto.");
-      const up = await uploadToImageKit(file, token, "/luxora/avatars");
+      const up = await uploadToImageKit(file, token, "/manantial/avatars");
       const current = firebaseAuth().currentUser;
       if (current) await updateProfile(current, { photoURL: up.url });
       setPhoto(up.url);

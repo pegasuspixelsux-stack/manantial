@@ -55,7 +55,7 @@ export async function deleteFromImageKit(fileIds: string[], idToken: string) {
 }
 
 /** Upload a file straight to ImageKit using a short-lived server signature. */
-export async function uploadToImageKit(file: File, idToken: string, folder = "/luxora/vehicles"): Promise<UploadResult> {
+export async function uploadToImageKit(file: File, idToken: string, folder = "/manantial/products"): Promise<UploadResult> {
   if (!isImageKitConfigured) throw new Error("ImageKit no está configurado.");
 
   const authRes = await fetch("/api/imagekit/auth", { headers: { Authorization: `Bearer ${idToken}` } });

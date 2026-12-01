@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { ikUrl } from "@/lib/imagekit";
 import { ChevronDown, MessageSquare } from "lucide-react";
-import { initials, LEAD_STAGES, STAGE_LABEL, STAGE_STEP, VEHICLE_STATUS_LABEL, type LeadStage, type VehicleStatus } from "./data";
+import { initials, SELECTABLE_STAGES, STAGE_LABEL, STAGE_STEP, VEHICLE_STATUS_LABEL, type LeadStage, type VehicleStatus } from "./data";
 
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
@@ -89,9 +89,11 @@ export function StageSelect({
         onChange={(e) => onChange(e.target.value as LeadStage)}
         className="absolute inset-0 cursor-pointer appearance-none opacity-0 focus-visible:outline-none"
       >
-        {LEAD_STAGES.map((s) => (
+        {/* The 4 steps (+ Cancelado); a legacy intermediate stage stays selectable if an order is on it. */}
+        {(SELECTABLE_STAGES.includes(stage) ? SELECTABLE_STAGES : [...SELECTABLE_STAGES, stage]).map((s) => (
           <option key={s} value={s}>
-            {STAGE_STEP[s]}. {STAGE_LABEL[s]}
+            {s === "closed_lost" ? "" : `${STAGE_STEP[s]}. `}
+            {STAGE_LABEL[s]}
           </option>
         ))}
       </select>
