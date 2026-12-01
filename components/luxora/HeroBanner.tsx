@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Building2, Star, Truck } from "lucide-react";
+import { Star, Truck } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { SlideToBrowse } from "./SlideToBrowse";
 import { useEffect, useState } from "react";
@@ -37,12 +37,6 @@ function useHoldHeroScroll() {
   }, []);
 }
 
-type Props = {
-  /** Kept for callers; the delivery line now names the coastal zone instead. */
-  location?: string;
-  onBrowse: () => void;
-};
-
 /** Top of the hero gradient — TopHeader tints the browser chrome / header with it. */
 export const HERO_TOP = "#0F4C81";
 
@@ -61,7 +55,7 @@ const BOTTLES = [
  * Tablet: 2:1 card — text left.
  * Desktop (lg+): full-bleed band — text in the left column, the water shows through on the right.
  */
-export function HeroBanner({ onBrowse }: Props) {
+export function HeroBanner() {
   useHoldHeroScroll();
   // "Acceso mayorista": the wholesale login slides up over the hero (sized to its content, max 85dvh) instead of leaving the page.
   const [loginOpen, setLoginOpen] = useState(false);
@@ -84,7 +78,7 @@ export function HeroBanner({ onBrowse }: Props) {
         <div className="flex flex-1 flex-col justify-center p-5 pb-[calc(env(safe-area-inset-bottom)+96px)] sm:h-full sm:pb-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+12px)] sm:grid sm:grid-cols-[1fr_44%] sm:items-center sm:gap-4 sm:p-8 lg:col-span-2 lg:grid-cols-2 lg:gap-6 lg:p-0">
           <div className="relative w-full lg:max-w-[680px] lg:pl-10">
             {SITE.googleReviews && <GoogleRating {...SITE.googleReviews} />}
-            <p className="mt-3 text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:mt-3 max-sm:mx-auto max-sm:w-fit sm:text-[12.5px]">Agua mineral natural para empresas</p>
+            <p className="mt-4 text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:mt-3 max-sm:mx-auto max-sm:w-fit sm:text-[12.5px]">Agua mineral natural para empresas</p>
             <h2
               id="hero-banner-title"
               className="mt-2 font-display text-[30px] leading-[1.12] font-semibold max-sm:mx-auto max-sm:w-fit sm:mt-1.5 sm:leading-[1.06] tracking-[-0.035em] [text-shadow:0_2px_18px_rgba(5,30,60,0.35)] sm:text-[34px] lg:text-[46px]"
@@ -93,13 +87,13 @@ export function HeroBanner({ onBrowse }: Props) {
               <br />
               <span className="text-[#9FE3FF]">directo a tu negocio</span>
             </h2>
-            <p className="mt-3 max-w-[332px] text-[14px] leading-relaxed max-sm:mx-auto max-sm:w-fit text-white/90 sm:mt-2.5 sm:text-[13.5px] sm:leading-snug sm:max-w-[342px] sm:text-[15px] lg:mt-4 lg:max-w-[524px] lg:text-[17px]">
+            <p className="mt-4 max-w-[332px] text-[14px] leading-relaxed max-sm:mx-auto max-sm:w-fit text-white/90 sm:mt-2.5 sm:text-[13.5px] sm:leading-snug sm:max-w-[342px] sm:text-[15px] lg:mt-4 lg:max-w-[524px] lg:text-[17px]">
               Abastecemos restaurantes, hoteles y comercios con entregas programadas: botellas de 600 ml y 1 L y bidones de 6 L y 20 L.
             </p>
 
             {/* Phones/tablets: the four formats as a centered group under the copy (desktop shows them in the
                 right column). */}
-            <div aria-hidden className="mt-0 flex h-[min(26svh,250px)] w-full items-end justify-center gap-[22px]">
+            <div aria-hidden className="mt-4 flex h-[min(30svh,280px)] w-full items-end justify-center gap-[22px]">
               {BOTTLES.map((b) => (
                 <div key={b.src} className={`relative ${b.height} ${b.aspect}`}>
                   <Image src={b.src} alt="" fill sizes="140px" className="object-contain drop-shadow-[0_12px_14px_rgba(5,30,60,0.45)]" />
@@ -107,18 +101,16 @@ export function HeroBanner({ onBrowse }: Props) {
               ))}
             </div>
 
-            <div className="mt-6 flex w-full flex-col gap-2 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
-              <button
-                type="button"
-                onClick={() => setLoginOpen(true)}
-                className="press flex h-16 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F4C81] sm:h-12 px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors hover:bg-[#0c3f6b] lg:text-[15px]"
-              >
-                <Building2 size={16} strokeWidth={2.25} aria-hidden />
-                Acceso mayorista
-              </button>
-              <SlideToBrowse label="Ver productos" onComplete={onBrowse} className="lg:w-[260px]" />
+            <div className="mt-8 flex w-full flex-col gap-2 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
+              <SlideToBrowse
+                label="Acceso mayorista"
+                hint="deslizá o tocá para ingresar"
+                variant="primary"
+                onComplete={() => setLoginOpen(true)}
+                className="lg:w-[300px]"
+              />
             </div>
-            <p className="mt-3 flex items-start gap-1.5 text-[12.5px] max-sm:mx-auto max-sm:w-fit leading-snug font-medium text-white/90 sm:mt-3 sm:items-center sm:text-[12px] lg:text-[14px] lg:font-semibold">
+            <p className="mt-5 flex items-start gap-1.5 text-[12.5px] max-sm:mx-auto max-sm:w-fit leading-snug font-medium text-white/90 sm:mt-3 sm:items-center sm:text-[12px] lg:text-[14px] lg:font-semibold">
               <Truck size={14} strokeWidth={2.25} aria-hidden className="mt-0.5 shrink-0 sm:mt-0" />
               Venta mayorista en la costa: Montevideo, Canelones, Maldonado y Rocha
             </p>

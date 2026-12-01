@@ -57,9 +57,18 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
   /** "Productos" scrolls to the catalog section (there is no separate catalog page); the other tabs switch panels. */
   const selectTab = (t: Tab) => {
     if (t === "products") {
+      // Catalog: stop with the search bar right under the top nav.
       setTab("home");
-      scrollToResults();
-    } else setTab(t);
+      requestAnimationFrame(scrollToCatalogSearch);
+      return;
+    }
+    setTab(t);
+    // Zonas / Perfil: bring the panel's top right under the top nav (Inicio: back to the top).
+    requestAnimationFrame(() => {
+      if (t === "home") return smoothScrollTo(0);
+      const panel = document.querySelector(`section[aria-labelledby="${t === "zones" ? "zones-title" : "profile-title"}"]`);
+      if (panel) smoothScrollTo(window.scrollY + panel.getBoundingClientRect().top - navBottom() - 8);
+    });
   };
   const [category, setCategory] = useState<CategoryFilter>(ALL_CARS);
   const [expandedFor, setExpandedFor] = useState<CategoryFilter | null>(null);
@@ -160,7 +169,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
               {tab === "home" ? (
                 <>
                   {/* Full-width hero: headline + 3-size bottle showcase */}
-                  <HeroBanner location={location} onBrowse={scrollToCatalogSearch} />
+                  <HeroBanner />
 
                   {/*
                     Phone: wrapper is display:contents so the search bar's sticky containing block is <main>,
@@ -262,14 +271,27 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
  * Hero "Ver productos": slide the catalog up until the search bar sits right under the sticky top
  * nav (the nav's bottom edge + 8px), on every screen size.
  */
+function navBottom() {
+  return document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+}
+
+function smoothScrollTo(top: number) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+}
+
 function scrollToCatalogSearch() {
   const search = document.getElementById("catalog-search");
   if (!search) return;
-  const nav = document.querySelector("header");
-  const navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
-  const top = window.scrollY + search.getBoundingClientRect().top - navBottom - 8;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  // On phones the search bar is sticky: once stuck its rect no longer shows where it sits in the
+  // flow, so measure from the hero it follows (hero bottom + the bar's own top margin).
+  const hero = document.querySelector("section[aria-labelledby=hero-banner-title]");
+  const stuck = getComputedStyle(search).position === "sticky" && search.getBoundingClientRect().top <= navBottom() + 1;
+  const flowTop =
+    stuck && hero
+      ? window.scrollY + hero.getBoundingClientRect().bottom + parseFloat(getComputedStyle(search).marginTop)
+      : window.scrollY + search.getBoundingClientRect().top;
+  smoothScrollTo(flowTop - navBottom() - 8);
 }
 
 function scrollToResults() {

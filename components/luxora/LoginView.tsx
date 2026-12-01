@@ -32,17 +32,21 @@ export function LoginView() {
           <header className="flex items-center justify-between">
             <Link
               href="/"
-              className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full bg-white/15 pr-4 pl-3 text-[14px] font-medium backdrop-blur-md"
+              className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full bg-white/15 pr-4 pl-3 text-[14px] font-medium backdrop-blur-md max-sm:hidden"
             >
               <ArrowLeft size={16} strokeWidth={2.25} aria-hidden />
-              Volver a la tienda
+              Volver al sitio
             </Link>
-            <p className="text-[18px] font-extrabold tracking-[-0.02em]">Manantial</p>
+            <p className="text-[18px] font-extrabold tracking-[-0.02em] max-sm:flex max-sm:h-11 max-sm:items-center">Manantial</p>
           </header>
 
-          <div className="grid items-center gap-8 py-8 lg:grid-cols-2 lg:gap-16 lg:py-12">
-            {/* Left column: brand message */}
+          <div className="grid items-center gap-8 py-8 max-sm:content-start max-sm:py-2 lg:grid-cols-2 lg:gap-16 lg:py-12">
+            {/* Left column: brand message (phones: plain "Volver al sitio" link first, under the top bar) */}
             <section aria-labelledby="login-hero" className="max-w-[560px]">
+              <Link href="/" className="-ml-0.5 mb-4 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-white/90 underline-offset-4 hover:underline sm:hidden">
+                <ArrowLeft size={16} strokeWidth={2.25} aria-hidden />
+                Volver al sitio
+              </Link>
               <p className="text-[12px] font-semibold tracking-[0.16em] text-white/75 uppercase sm:text-[13px]">
                 Manantial · Acceso mayorista
               </p>
@@ -54,7 +58,7 @@ export function LoginView() {
                 <br />
                 <span className="text-[#9FE3FF]">a tiempo.</span>
               </h2>
-              <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-white/85 sm:text-[17px]">
+              <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-white/85 max-sm:hidden sm:text-[17px]">
                 Pedidos mayoristas para restaurantes, hoteles y comercios: repetí tu pedido, programá entregas y seguí cada envío desde un solo lugar.
               </p>
               <ul className="mt-6 hidden flex-wrap gap-2 sm:flex">
@@ -70,9 +74,9 @@ export function LoginView() {
               </ul>
             </section>
 
-            {/* Right column: form */}
-            <div className="w-full sm:max-w-[440px] lg:justify-self-end">
-              <AuthCard mode={mode} onModeChange={setMode} />
+            {/* Right column: form. Phones: a bottom sheet that slides up on open. */}
+            <div className="w-full max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:max-h-[85dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:animate-[sheet-up_0.5s_cubic-bezier(0.32,0.72,0,1)] motion-reduce:animate-none sm:max-w-[440px] lg:justify-self-end">
+              <AuthCard mode={mode} onModeChange={setMode} sheetOnPhones />
             </div>
           </div>
         </div>
@@ -87,8 +91,11 @@ export function WholesaleLogin() {
   return <AuthCard mode={mode} onModeChange={setMode} bare />;
 }
 
-/** `bare`: no card chrome, h2 heading (when embedded in a sheet on another page). */
-function AuthCard({ mode, onModeChange, bare = false }: { mode: Mode; onModeChange: (m: Mode) => void; bare?: boolean }) {
+/**
+ * `bare`: no card chrome, h2 heading (when embedded in a sheet on another page).
+ * `sheetOnPhones`: on phones the card becomes a bottom sheet (square bottom, grab handle, safe-area padding).
+ */
+function AuthCard({ mode, onModeChange, bare = false, sheetOnPhones = false }: { mode: Mode; onModeChange: (m: Mode) => void; bare?: boolean; sheetOnPhones?: boolean }) {
   const ids = { name: useId(), email: useId(), password: useId(), remember: useId() };
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -163,7 +170,16 @@ function AuthCard({ mode, onModeChange, bare = false }: { mode: Mode; onModeChan
   }
 
   return (
-    <div className={bare ? "text-ink" : "rounded-[28px] bg-white p-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)] sm:p-8"}>
+    <div
+      className={
+        bare
+          ? "text-ink"
+          : `rounded-[28px] bg-white p-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)] sm:p-8 ${
+              sheetOnPhones ? "max-sm:rounded-b-none max-sm:pt-3 max-sm:pb-[calc(env(safe-area-inset-bottom)+24px)]" : ""
+            }`
+      }
+    >
+      {sheetOnPhones && <div aria-hidden className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-black/15 sm:hidden" />}
       <Heading className="text-[26px] leading-tight font-bold tracking-[-0.025em]">
         {isSignup ? "Creá tu cuenta" : "Hola de nuevo"}
       </Heading>

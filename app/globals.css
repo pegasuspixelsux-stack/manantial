@@ -156,6 +156,16 @@ input[type="search"]::-webkit-search-decoration {
  * Surfaces (names kept from the earlier glass design): solid white cards with a 1px #DCE7F2 border
  * and a soft elevation, on the #F4F8FC page. High contrast for text and product photos.
  */
+/* Bottom-sheet entrance (login form on phones). */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @utility glass {
   background-color: #ffffff;
   box-shadow:
