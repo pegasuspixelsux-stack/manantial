@@ -196,7 +196,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                       />
                     </div>
 
-                    <div className="max-sm:glass max-sm:mt-2 max-sm:rounded-full max-sm:px-3 sm:mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
+                    <div id="catalog-filters" className="max-sm:glass max-sm:mt-2 max-sm:rounded-full max-sm:px-3 sm:mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
                       <CategoryChips value={category} onChange={setCategory} />
                     </div>
                   </div>
@@ -290,17 +290,16 @@ function smoothScrollTo(top: number) {
 }
 
 /**
- * After a wholesale sign-in: bring the catalog (greeting + products) right under the search bar.
- * Phones: the search bar is sticky under the top nav, so stop below its bottom edge; larger screens:
- * the bar scrolls away, so stop below the top nav.
+ * After a wholesale sign-in: the size filters land right under the search bar, products below.
+ * Phones: the search bar is sticky under the top nav, so the filter row stops just below it.
+ * Larger screens: search and filters share a row that scrolls normally, so that row goes under the nav.
  */
 function scrollToCatalogBelowSearch() {
-  const catalog = document.getElementById("catalog");
   const search = document.getElementById("catalog-search");
-  if (!catalog) return;
-  const sticky = search && getComputedStyle(search).position === "sticky";
-  const offset = sticky ? navBottom() + search.offsetHeight + 8 : navBottom() + 8;
-  smoothScrollTo(window.scrollY + catalog.getBoundingClientRect().top - offset);
+  const filters = document.getElementById("catalog-filters");
+  if (!search || !filters || getComputedStyle(search).position !== "sticky") return scrollToCatalogSearch();
+  const below = navBottom() + search.offsetHeight + 8;
+  smoothScrollTo(window.scrollY + filters.getBoundingClientRect().top - below);
 }
 
 function scrollToCatalogSearch() {
