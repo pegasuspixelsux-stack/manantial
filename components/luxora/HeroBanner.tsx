@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2, Star, Truck } from "lucide-react";
+import { Building2, Star, Truck } from "lucide-react";
 import { SITE } from "@/lib/site";
+import { SlideToBrowse } from "./SlideToBrowse";
 
 type Props = {
   /** Kept for callers; the delivery line now names the coastal zone instead. */
@@ -33,7 +34,7 @@ export function HeroBanner({ onBrowse }: Props) {
   return (
     <section
       aria-labelledby="hero-banner-title"
-      className="relative mt-0 h-[65vh] min-h-[520px] w-full overflow-hidden rounded-[22px] bg-[#0F4C81] text-white max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none sm:mt-6 sm:min-h-[320px] sm:rounded-[28px] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:h-[75vh] lg:min-h-[440px] lg:w-[100cqw] lg:max-w-none lg:rounded-none"
+      className="relative mt-0 flex min-h-[100svh] w-full flex-col overflow-hidden sm:block sm:h-[65vh] rounded-[22px] bg-[#0F4C81] text-white max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none sm:mt-6 sm:min-h-[320px] sm:rounded-[28px] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:h-[75vh] lg:min-h-[440px] lg:w-[100cqw] lg:max-w-none lg:rounded-none"
     >
       {/* The water photo lives only in the hero; the gradient keeps the white copy legible. */}
       <Image src="/hero/hero-agua.webp" alt="" fill preload sizes="100vw" className="object-cover object-center" />
@@ -44,8 +45,8 @@ export function HeroBanner({ onBrowse }: Props) {
       <span aria-hidden className="absolute inset-0 rounded-[22px] ring-1 ring-black/[0.06] ring-inset max-sm:rounded-t-none sm:rounded-[28px] lg:hidden" />
 
       {/* lg: the band slides up under the transparent sticky header (68px), so the top padding adds it back */}
-      <div className="relative h-full lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-2 lg:gap-6 lg:px-8 lg:pt-[84px] lg:pb-6">
-        <div className="flex h-full flex-col justify-center p-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+12px)] sm:grid sm:grid-cols-[1fr_44%] sm:items-center sm:gap-4 sm:p-8 lg:col-span-2 lg:grid-cols-2 lg:gap-6 lg:p-0">
+      <div className="relative flex flex-1 flex-col sm:block sm:h-full lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-2 lg:gap-6 lg:px-8 lg:pt-[84px] lg:pb-6">
+        <div className="flex flex-1 flex-col justify-center p-5 pb-8 sm:h-full sm:pb-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+12px)] sm:grid sm:grid-cols-[1fr_44%] sm:items-center sm:gap-4 sm:p-8 lg:col-span-2 lg:grid-cols-2 lg:gap-6 lg:p-0">
           <div className="relative w-full lg:max-w-[680px] lg:pl-10">
             {SITE.googleReviews && <GoogleRating {...SITE.googleReviews} />}
             <p className="mt-5 text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:mt-3 sm:text-[12.5px]">Agua mineral natural para empresas</p>
@@ -61,7 +62,17 @@ export function HeroBanner({ onBrowse }: Props) {
               Abastecemos restaurantes, hoteles y comercios con entregas programadas: botellas de 600 ml y 1 L y bidones de 6 L y 20 L.
             </p>
 
-            <div className="mt-6 flex w-full flex-col gap-3 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
+            {/* Phones/tablets: the four formats spread across the full width under the copy (desktop shows them
+                in the right column). */}
+            <div aria-hidden className="mt-6 flex h-[min(34svh,320px)] w-full items-end justify-between">
+              {BOTTLES.map((b) => (
+                <div key={b.src} className={`relative ${b.height} ${b.aspect}`}>
+                  <Image src={b.src} alt="" fill sizes="140px" className="object-contain drop-shadow-[0_12px_14px_rgba(5,30,60,0.45)]" />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 flex w-full flex-col gap-3 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
               <Link
                 href="/login"
                 className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F4C81] px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors hover:bg-[#0c3f6b] lg:text-[15px]"
@@ -69,14 +80,7 @@ export function HeroBanner({ onBrowse }: Props) {
                 <Building2 size={16} strokeWidth={2.25} aria-hidden />
                 Acceso mayorista
               </Link>
-              <button
-                type="button"
-                onClick={onBrowse}
-                className="press flex h-12 w-full items-center justify-center gap-1.5 glass-clear rounded-full px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors hover:bg-white lg:text-[15px]"
-              >
-                Ver productos
-                <ArrowRight size={16} strokeWidth={2.5} aria-hidden />
-              </button>
+              <SlideToBrowse label="Ver productos" onComplete={onBrowse} className="lg:w-[260px]" />
             </div>
             <p className="mt-5 flex items-start gap-1.5 text-[12.5px] leading-snug font-medium text-white/90 sm:mt-3 sm:items-center sm:text-[12px] lg:text-[14px] lg:font-semibold">
               <Truck size={14} strokeWidth={2.25} aria-hidden className="mt-0.5 shrink-0 sm:mt-0" />

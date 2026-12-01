@@ -160,7 +160,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
               {tab === "home" ? (
                 <>
                   {/* Full-width hero: headline + 3-size bottle showcase */}
-                  <HeroBanner location={location} onBrowse={scrollToResults} />
+                  <HeroBanner location={location} onBrowse={scrollToCatalogSearch} />
 
                   {/*
                     Phone: wrapper is display:contents so the search bar's sticky containing block is <main>,
@@ -168,7 +168,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                     Desktop: search takes half the row, category pills share the other half.
                   */}
                   <div className="max-sm:contents sm:glass sm:mt-6 sm:rounded-[28px] sm:p-3 lg:flex lg:items-center lg:gap-6 lg:rounded-full lg:p-2 lg:pr-5">
-                    <div className="max-sm:glass max-sm:sticky max-sm:top-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:z-20 max-sm:mt-3 max-sm:rounded-[26px] max-sm:p-1.5 lg:w-1/2 lg:shrink-0">
+                    <div id="catalog-search" className="max-sm:glass max-sm:sticky max-sm:top-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:z-20 max-sm:mt-3 max-sm:rounded-[26px] max-sm:p-1.5 lg:w-1/2 lg:shrink-0">
                       <SearchFilterBar
                         query={query}
                         onQueryChange={setQuery}
@@ -256,6 +256,20 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
       </div>
     </MotionConfig>
   );
+}
+
+/**
+ * Hero "Ver productos": slide the catalog up until the search bar sits right under the sticky top
+ * nav (the nav's bottom edge + 8px), on every screen size.
+ */
+function scrollToCatalogSearch() {
+  const search = document.getElementById("catalog-search");
+  if (!search) return;
+  const nav = document.querySelector("header");
+  const navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+  const top = window.scrollY + search.getBoundingClientRect().top - navBottom - 8;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
 }
 
 function scrollToResults() {
