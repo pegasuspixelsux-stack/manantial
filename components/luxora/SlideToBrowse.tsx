@@ -17,7 +17,7 @@ type Props = {
   className?: string;
   /** Spoken after the label, e.g. "deslizá o tocá para ingresar". */
   hint?: string;
-  /** "primary": brand-blue track, white knob. "secondary": pale-blue track, brand-blue knob. */
+  /** "primary": frosted white track (blurs the photo behind), brand-blue knob. "secondary": pale-blue track, brand-blue knob. */
   variant?: "primary" | "secondary";
 };
 
@@ -62,10 +62,10 @@ export function SlideToBrowse({ label, onComplete, className = "", hint = "desli
         }
         complete();
       }}
-      className={`press relative flex h-16 w-full touch-pan-y sm:h-12 items-center overflow-hidden rounded-full text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap select-none lg:text-[15px] ${primary ? "bg-[#0F4C81] text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30" : "bg-[#E6F0FA] text-[#0F4C81]"} ${className}`}
+      className={`press relative flex h-16 w-full touch-pan-y sm:h-12 items-center overflow-hidden rounded-full text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap select-none lg:text-[15px] ${primary ? "bg-white/75 text-[#0F4C81] shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/60 backdrop-blur-md backdrop-saturate-150" : "bg-[#E6F0FA] text-[#0F4C81]"} ${className}`}
     >
       {/* Trail behind the knob */}
-      <motion.span aria-hidden style={{ width: fillWidth }} className={`absolute inset-y-0 left-0 rounded-full ${primary ? "bg-white/15" : "bg-[#0F4C81]/12"}`} />
+      <motion.span aria-hidden style={{ width: fillWidth }} className={`absolute inset-y-0 left-0 rounded-full ${primary ? "bg-[#0F4C81]/15" : "bg-[#0F4C81]/12"}`} />
       <motion.span aria-hidden style={{ opacity: labelOpacity }} className="pointer-events-none relative w-full pl-12 text-center sm:pl-8">
         {label}
       </motion.span>
@@ -83,7 +83,7 @@ export function SlideToBrowse({ label, onComplete, className = "", hint = "desli
           else animate(x, 0, { type: "spring", stiffness: 500, damping: 36 });
           // The click that follows pointerup is swallowed by the onClick guard above.
         }}
-        className={`absolute top-1/2 grid size-14 -translate-y-1/2 cursor-grab place-items-center rounded-full sm:size-10 shadow-[0_4px_12px_-4px_rgba(11,37,69,0.5)] active:cursor-grabbing ${primary ? "bg-white text-[#0F4C81]" : "bg-[#0F4C81] text-white"}`}
+        className={`absolute top-1/2 grid size-14 -translate-y-1/2 cursor-grab place-items-center rounded-full sm:size-10 shadow-[0_4px_12px_-4px_rgba(11,37,69,0.5)] active:cursor-grabbing bg-[#0F4C81] text-white`}
       >
         <ArrowRight size={18} strokeWidth={2.5} />
       </motion.span>
