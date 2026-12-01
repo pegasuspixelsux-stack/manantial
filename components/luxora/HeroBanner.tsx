@@ -46,7 +46,7 @@ export function HeroBanner({ onBrowse }: Props) {
 
       {/* lg: the band slides up under the transparent sticky header (68px), so the top padding adds it back */}
       <div className="relative flex flex-1 flex-col sm:block sm:h-full lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-2 lg:gap-6 lg:px-8 lg:pt-[84px] lg:pb-6">
-        <div className="flex flex-1 flex-col justify-center p-5 pb-8 sm:h-full sm:pb-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+12px)] sm:grid sm:grid-cols-[1fr_44%] sm:items-center sm:gap-4 sm:p-8 lg:col-span-2 lg:grid-cols-2 lg:gap-6 lg:p-0">
+        <div className="flex flex-1 flex-col justify-center p-5 pb-[calc(env(safe-area-inset-bottom)+96px)] sm:h-full sm:pb-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+12px)] sm:grid sm:grid-cols-[1fr_44%] sm:items-center sm:gap-4 sm:p-8 lg:col-span-2 lg:grid-cols-2 lg:gap-6 lg:p-0">
           <div className="relative w-full lg:max-w-[680px] lg:pl-10">
             {SITE.googleReviews && <GoogleRating {...SITE.googleReviews} />}
             <p className="mt-5 text-[11.5px] font-bold tracking-[0.16em] text-[#A9DDFF] uppercase sm:mt-3 sm:text-[12.5px]">Agua mineral natural para empresas</p>
@@ -64,7 +64,7 @@ export function HeroBanner({ onBrowse }: Props) {
 
             {/* Phones/tablets: the four formats spread across the full width under the copy (desktop shows them
                 in the right column). */}
-            <div aria-hidden className="mt-6 flex h-[min(34svh,320px)] w-full items-end justify-between">
+            <div aria-hidden className="mt-3 flex h-[min(24svh,230px)] w-full items-end justify-between">
               {BOTTLES.map((b) => (
                 <div key={b.src} className={`relative ${b.height} ${b.aspect}`}>
                   <Image src={b.src} alt="" fill sizes="140px" className="object-contain drop-shadow-[0_12px_14px_rgba(5,30,60,0.45)]" />
@@ -72,7 +72,7 @@ export function HeroBanner({ onBrowse }: Props) {
               ))}
             </div>
 
-            <div className="mt-8 flex w-full flex-col gap-3 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
+            <div className="mt-5 flex w-full flex-col gap-3 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
               <Link
                 href="/login"
                 className="press flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F4C81] px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors hover:bg-[#0c3f6b] lg:text-[15px]"
