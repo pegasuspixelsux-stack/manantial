@@ -81,7 +81,14 @@ export function LoginView() {
   );
 }
 
-function AuthCard({ mode, onModeChange }: { mode: Mode; onModeChange: (m: Mode) => void }) {
+/** The wholesale sign-in / sign-up form on its own (used in the homepage "Acceso mayorista" sheet). */
+export function WholesaleLogin() {
+  const [mode, setMode] = useState<Mode>("signin");
+  return <AuthCard mode={mode} onModeChange={setMode} bare />;
+}
+
+/** `bare`: no card chrome, h2 heading (when embedded in a sheet on another page). */
+function AuthCard({ mode, onModeChange, bare = false }: { mode: Mode; onModeChange: (m: Mode) => void; bare?: boolean }) {
   const ids = { name: useId(), email: useId(), password: useId(), remember: useId() };
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -89,6 +96,7 @@ function AuthCard({ mode, onModeChange }: { mode: Mode; onModeChange: (m: Mode) 
   const [pending, setPending] = useState(false);
   const router = useRouter();
   const isSignup = mode === "signup";
+  const Heading = bare ? "h2" : "h1";
 
   /** Only follow same-site relative paths from ?next= */
   function destination() {
@@ -155,10 +163,10 @@ function AuthCard({ mode, onModeChange }: { mode: Mode; onModeChange: (m: Mode) 
   }
 
   return (
-    <div className="rounded-[28px] bg-white p-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)] sm:p-8">
-      <h1 className="text-[26px] leading-tight font-bold tracking-[-0.025em]">
+    <div className={bare ? "text-ink" : "rounded-[28px] bg-white p-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)] sm:p-8"}>
+      <Heading className="text-[26px] leading-tight font-bold tracking-[-0.025em]">
         {isSignup ? "Creá tu cuenta" : "Hola de nuevo"}
-      </h1>
+      </Heading>
       <p className="mt-1 text-[14.5px] text-muted">
         {isSignup
           ? "Abrí tu cuenta mayorista en menos de un minuto."

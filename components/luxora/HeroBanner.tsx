@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { Building2, Star, Truck } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { SlideToBrowse } from "./SlideToBrowse";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Sheet } from "./Sheet";
+import { WholesaleLogin } from "./LoginView";
 
 /**
  * Phones: while the page sits at the very top, finger-scrolling is held so the hero stays put and
@@ -62,7 +63,10 @@ const BOTTLES = [
  */
 export function HeroBanner({ onBrowse }: Props) {
   useHoldHeroScroll();
+  // "Acceso mayorista": the wholesale login slides up over the hero (sized to its content, max 85dvh) instead of leaving the page.
+  const [loginOpen, setLoginOpen] = useState(false);
   return (
+  <>
     <section
       aria-labelledby="hero-banner-title"
       className="relative mt-0 flex min-h-[100svh] w-full flex-col overflow-hidden sm:block sm:h-[65vh] rounded-[22px] bg-[#0F4C81] text-white max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none sm:mt-6 sm:min-h-[320px] sm:rounded-[28px] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:h-[75vh] lg:min-h-[440px] lg:w-[100cqw] lg:max-w-none lg:rounded-none"
@@ -104,13 +108,14 @@ export function HeroBanner({ onBrowse }: Props) {
             </div>
 
             <div className="mt-6 flex w-full flex-col gap-2 sm:mt-5 sm:gap-2 sm:max-w-[340px] lg:mt-6 lg:max-w-none lg:flex-row lg:gap-3">
-              <Link
-                href="/login"
+              <button
+                type="button"
+                onClick={() => setLoginOpen(true)}
                 className="press flex h-16 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F4C81] sm:h-12 px-3 lg:w-auto lg:px-6 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors hover:bg-[#0c3f6b] lg:text-[15px]"
               >
                 <Building2 size={16} strokeWidth={2.25} aria-hidden />
                 Acceso mayorista
-              </Link>
+              </button>
               <SlideToBrowse label="Ver productos" onComplete={onBrowse} className="lg:w-[260px]" />
             </div>
             <p className="mt-3 flex items-start gap-1.5 text-[12.5px] max-sm:mx-auto max-sm:w-fit leading-snug font-medium text-white/90 sm:mt-3 sm:items-center sm:text-[12px] lg:text-[14px] lg:font-semibold">
@@ -130,6 +135,10 @@ export function HeroBanner({ onBrowse }: Props) {
         </div>
       </div>
     </section>
+    <Sheet open={loginOpen} onClose={() => setLoginOpen(false)} title="Acceso mayorista" hideTitle maxHeightClass="max-h-[85dvh]">
+      <WholesaleLogin />
+    </Sheet>
+  </>
   );
 }
 

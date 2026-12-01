@@ -14,6 +14,8 @@ type SheetProps = {
   hideTitle?: boolean;
   children: ReactNode;
   footer?: ReactNode;
+  /** Tailwind max-height class for the panel (default 88dvh). */
+  maxHeightClass?: string;
 };
 
 /**
@@ -23,7 +25,7 @@ export function Sheet(props: SheetProps) {
   return <AnimatePresence>{props.open && <SheetPanel {...props} />}</AnimatePresence>;
 }
 
-function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps) {
+function SheetPanel({ onClose, title, hideTitle, children, footer, maxHeightClass = "max-h-[88dvh]" }: SheetProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
@@ -89,7 +91,7 @@ function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps)
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[430px] flex-col rounded-t-[28px] bg-white shadow-[0_-8px_32px_-12px_rgba(0,0,0,0.18)] outline-none sm:max-w-[520px]"
+        className={`absolute inset-x-0 bottom-0 mx-auto flex ${maxHeightClass} max-w-[430px] flex-col rounded-t-[28px] bg-white shadow-[0_-8px_32px_-12px_rgba(0,0,0,0.18)] outline-none sm:max-w-[520px]`}
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%", transition: { duration: 0.24, ease: DRAWER_EASE } }}
