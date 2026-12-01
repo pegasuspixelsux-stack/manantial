@@ -177,7 +177,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
               {tab === "home" ? (
                 <>
                   {/* Full-width hero: headline + 3-size bottle showcase */}
-                  <HeroBanner onCustomerSignedIn={() => requestAnimationFrame(scrollToCatalogSearch)} />
+                  <HeroBanner onCustomerSignedIn={() => requestAnimationFrame(scrollToCatalogBelowSearch)} />
 
                   {/*
                     Phone: wrapper is display:contents so the search bar's sticky containing block is <main>,
@@ -289,6 +289,20 @@ function smoothScrollTo(top: number) {
   window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
 }
 
+/**
+ * After a wholesale sign-in: bring the catalog (greeting + products) right under the search bar.
+ * Phones: the search bar is sticky under the top nav, so stop below its bottom edge; larger screens:
+ * the bar scrolls away, so stop below the top nav.
+ */
+function scrollToCatalogBelowSearch() {
+  const catalog = document.getElementById("catalog");
+  const search = document.getElementById("catalog-search");
+  if (!catalog) return;
+  const sticky = search && getComputedStyle(search).position === "sticky";
+  const offset = sticky ? navBottom() + search.offsetHeight + 8 : navBottom() + 8;
+  smoothScrollTo(window.scrollY + catalog.getBoundingClientRect().top - offset);
+}
+
 function scrollToCatalogSearch() {
   const search = document.getElementById("catalog-search");
   if (!search) return;
@@ -312,13 +326,11 @@ function scrollToResults() {
 }
 
 /** Greeting above the catalog for a signed-in wholesale customer. */
-function CustomerGreeting({ name, business }: { name: string; business: string }) {
+function CustomerGreeting({ name }: { name: string; business?: string }) {
   return (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-[#E6F0FA] px-4 py-3 sm:mb-5">
-      <p className="text-[14.5px] text-ink">
-        <strong className="font-semibold">Hola, {name}.</strong> <span className="text-muted">Catálogo mayorista de {business}.</span>
-      </p>
-      <button type="button" onClick={signOutCustomer} className="press min-h-11 text-[13.5px] font-semibold text-[#0F4C81] underline-offset-4 hover:underline">
+    <div className="mb-3 flex items-center justify-between gap-3 px-1 sm:mb-5">
+      <p className="text-[22px] leading-tight font-bold tracking-[-0.02em] text-ink sm:text-[24px]">Hola, {name}.</p>
+      <button type="button" onClick={signOutCustomer} className="press min-h-11 shrink-0 text-[13.5px] font-semibold text-[#0F4C81] underline-offset-4 hover:underline">
         Cerrar sesión
       </button>
     </div>

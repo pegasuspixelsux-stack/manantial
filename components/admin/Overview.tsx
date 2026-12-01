@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CalendarDays, Database, Droplets, Inbox, Loader2, Users, type LucideIcon } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DonutChart } from "./DonutChart";
 import { computeMetrics, formatCount } from "./data";
 import { useDealer } from "./DealerProvider";
@@ -91,8 +91,23 @@ const TINTS = {
 export function Reports() {
   const { vehicles, leads, now, state, error } = useDealer();
   const m = useMemo(() => computeMetrics(vehicles, leads, now), [vehicles, leads, now]);
-  const loading = state === "loading";
+  // Day buckets and date labels depend on the viewer's time zone (the server renders in UTC), so the
+  // charts render in the browser only; a skeleton holds their place until then.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const loading = state === "loading" || !mounted;
   if (state === "error") return <ErrorState message={error} />;
+  if (!mounted)
+    return (
+      <div className="flex flex-col gap-4" aria-busy="true">
+        <Card className="p-5">
+          <ChartSkeleton />
+        </Card>
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-4">
