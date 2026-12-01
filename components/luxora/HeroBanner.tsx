@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Star, Truck } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { SlideToBrowse } from "./SlideToBrowse";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { CustomerLogin } from "./CustomerLogin";
 import { OPEN_CUSTOMER_LOGIN_EVENT, PENDING_CUSTOMER_LOGIN_KEY } from "@/lib/customerSession";
@@ -61,6 +61,9 @@ export function HeroBanner({ onCustomerSignedIn }: { onCustomerSignedIn?: () => 
   useHoldHeroScroll();
   // "Acceso mayorista": the wholesale login slides up over the hero (sized to its content, max 85dvh) instead of leaving the page.
   const [loginOpen, setLoginOpen] = useState(false);
+  // After signing in, scroll to the catalog only once the sheet is gone: while it is open the page
+  // scroll is locked, and iOS Safari drops a scroll started under that lock.
+  const scrollAfterClose = useRef(false);
   // Opened from the footer / menu / Perfil ("Ingresar") or a /?acceso=mayorista link.
   useEffect(() => {
     const open = () => {
@@ -143,11 +146,19 @@ export function HeroBanner({ onCustomerSignedIn }: { onCustomerSignedIn?: () => 
         </div>
       </div>
     </section>
-    <Sheet open={loginOpen} onClose={() => setLoginOpen(false)} title="Acceso mayorista" hideTitle maxHeightClass="max-h-[85dvh]">
+    <Sheet open={loginOpen} onClose={() => setLoginOpen(false)} title="Acceso mayorista"
+      hideTitle
+      maxHeightClass="max-h-[85dvh]"
+      onExited={() => {
+        if (!scrollAfterClose.current) return;
+        scrollAfterClose.current = false;
+        onCustomerSignedIn?.();
+      }}
+    >
       <CustomerLogin
         onSignedIn={() => {
+          scrollAfterClose.current = true;
           setLoginOpen(false);
-          onCustomerSignedIn?.();
         }}
         onRegister={() => setLoginOpen(false)}
       />

@@ -16,13 +16,15 @@ type SheetProps = {
   footer?: ReactNode;
   /** Tailwind max-height class for the panel (default 88dvh). */
   maxHeightClass?: string;
+  /** Runs once the close animation has finished and the page scroll lock is released. */
+  onExited?: () => void;
 };
 
 /**
  * iOS-style bottom sheet, fixed to the viewport and centered horizontally.
  */
 export function Sheet(props: SheetProps) {
-  return <AnimatePresence>{props.open && <SheetPanel {...props} />}</AnimatePresence>;
+  return <AnimatePresence onExitComplete={props.onExited}>{props.open && <SheetPanel {...props} />}</AnimatePresence>;
 }
 
 function SheetPanel({ onClose, title, hideTitle, children, footer, maxHeightClass = "max-h-[88dvh]" }: SheetProps) {
